@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Aplikasi web pencatat keuangan PMR berbahasa Indonesia. Catat uang masuk dan keluar per project, lihat saldo, rekap mingguan/bulanan, ekspor PDF/CSV, backup & restore JSON, dan sinkronisasi cloud Firebase.">
+  <meta name="theme-color" content="#076be6">
+  <title>Keuangan PMR</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23076be6'/%3E%3Cpath d='M26 16h12v10h10v12H38v10H26V38H16V26h10z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafd;
+      --sky: #7cc4ff;
+      --sky2: #bfe2ff;
+      --card: #ffffff;
+      --soft: #eff6ff;
+      --tx: #0f172a;
+      --mut: #64748b;
+      --line: #e2e8f0;
+      --blue: #076be6;
+      --blue-d: #0558c4;
+      --in: #047857;
+      --out: #be123c;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --ok-bg: #dcfce7;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #0b1220;
+        --sky: #123a66;
+        --sky2: #0f2744;
+        --card: #172033;
+        --soft: #1e2d4a;
+        --tx: #f1f5f9;
+        --mut: #94a3b8;
+        --line: #2b3750;
+        --in: #34d399;
+        --out: #fb7185;
+        --warn: #fbbf24;
+        --warn-bg: #3b2a08;
+        --ok-bg: #0c3526;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font: 14px/1.5 Inter, system-ui, -apple-system, sans-serif;
+      color: var(--tx);
+      background: radial-gradient(120% 420px at 50% 0, var(--sky), var(--sky2) 45%, transparent 100%) no-repeat, var(--bg);
+      min-height: 100vh;
+    }
+    main { max-width: 460px; margin: auto; padding: 18px 16px 156px; }
+    h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 15px; font-weight: 700; margin: 20px 0 10px; }
+    h3 { font-size: 13px; font-weight: 700; margin: 14px 0 6px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.04em; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      border: 0;
+      cursor: pointer;
+      background: var(--card);
+      border-radius: 99px;
+      padding: 8px 14px;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .pri { background: var(--blue); color: #fff; }
+    .pri:hover:not(:disabled) { background: var(--blue-d); }
+    .soft { background: var(--soft); color: var(--blue); }
+    .danger { background: #fee2e2; color: var(--out); }
+    @media (prefers-color-scheme: dark) {
+      .danger { background: #3f1520; }
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .wrap { flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .scroll { overflow-x: auto; margin: 12px 0; padding: 2px; scrollbar-width: none; }
+    .scroll::-webkit-scrollbar { display: none; }
+    .scroll button { white-space: nowrap; }
+    .hero {
+      background: linear-gradient(135deg, #0d7cf8, #076be6 55%, #0284fe);
+      color: #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 18px 35px -10px rgba(2, 132, 254, 0.45);
+    }
+    .hero b {
+      display: block;
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      letter-spacing: -0.02em;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    }
+    .tx {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    }
+    .tx:hover { border-color: var(--sky); }
+    small { display: block; font-size: 12px; color: var(--mut); font-weight: 500; }
+    .hero small { color: rgba(255, 255, 255, 0.9); }
+    .in { color: var(--in); }
+    .out { color: var(--out); }
+    .amt { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    input, select, textarea {
+      font-size: 16px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 10px 16px;
+    }
+    textarea {
+      border-radius: 18px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 112px;
+      resize: vertical;
+      padding: 12px 14px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--card);
+      color: var(--mut);
+      border: 1px solid var(--line);
+    }
+    .badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .badge.online { background: var(--ok-bg); color: var(--in); border-color: transparent; }
+    .badge.online .dot { background: var(--in); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+    .badge.warn .dot { background: var(--warn); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .stat-box {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+    }
+    .stat-box b { font-size: 18px; display: block; }
+    .btn-block { width: 100%; justify-content: center; display: flex; align-items: center; gap: 8px; }
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      padding: 0;
+      border: 0;
+    }
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 460px;
+      margin: auto;
+      background: var(--card);
+      border-radius: 28px 28px 0 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08);
+    }
+    nav button {
+      background: transparent;
+      color: var(--mut);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      padding: 6px 18px;
+    }
+    nav button[aria-current="true"] { color: var(--blue); }
+    #add {
+      width: 54px;
+      height: 54px;
+      padding: 0;
+      font-size: 30px;
+      line-height: 1;
+      margin-top: -32px;
+      border: 4px solid var(--card);
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(7, 107, 230, 0.4);
+      justify-content: center;
+    }
+    dialog {
+      margin: auto;
+      max-height: 90dvh;
+      width: min(430px, 94vw);
+      border: 0;
+      border-radius: 26px;
+      background: var(--bg);
+      color: var(--tx);
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+    }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(2px); }
+    .msg { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .me { background: var(--blue); color: #fff; margin-left: 40px; border: 0; }
+    #toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 100px;
+      background: #020617;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 9999;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+    #fab {
+      position: fixed;
+      right: max(16px, calc(50% - 214px));
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 12px 24px rgba(0, 102, 245, 0.4);
+      border: 3px solid var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #chatdlg[open] {
+      display: flex;
+      flex-direction: column;
+      height: min(620px, 86dvh);
+      padding: 16px;
+    }
+    #msgs { flex: 1; overflow-y: auto; margin: 10px 0; }
+    #am { font-size: 24px; font-weight: 700; }
+    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .quick-chips button { font-size: 12px; padding: 6px 12px; white-space: nowrap; }
+    .hint { font-size: 12px; color: var(--mut); line-height: 1.45; }
+    .arch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .arch-item:last-child { border-bottom: 0; }
+    .divider { height: 1px; background: var(--line); margin: 14px 0; }
+    .brand-sub { font-size: 11px; color: var(--mut); font-weight: 600; }
+    .muted-link { color: var(--blue); text-decoration: none; font-weight: 600; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="row between">
+      <div>
+        <h1>Keuangan PMR</h1>
+        <div class="brand-sub" id="syncBadgeWrap"><span class="badge"><span class="dot"></span>Penyimpanan lokal</span></div>
+      </div>
+      <div class="row">
+        <button id="dataBtn" class="icon-btn" aria-label="Data, backup, dan sinkronisasi" title="Data &amp; Sinkronisasi">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+            <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+            <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path>
+          </svg>
+        </button>
+        <button id="newp">+ Project</button>
+      </div>
+    </div>
+
+    <div class="row scroll" id="projects"></div>
+    <div id="view">Memuat data…</div>
+  </main>
+
+  <nav aria-label="Navigasi utama">
+    <button data-tab="home" aria-current="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Beranda</span>
+    </button>
+    <button id="add" aria-label="Tambah transaksi">+</button>
+    <button data-tab="rekap">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19h16"></path>
+        <path d="M7 16V9"></path>
+        <path d="M12 16V5"></path>
+        <path d="M17 16v-4"></path>
+      </svg>
+      <span>Rekap</span>
+    </button>
+  </nav>
+
+  <button id="fab" aria-label="Buka asisten rekap" title="Asisten Rekap">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"></path>
+      <path d="M8 9h8"></path>
+      <path d="M8 13h5"></path>
+    </svg>
+  </button>
+
+  <dialog id="chatdlg" aria-label="Asisten Rekap">
+    <div class="row between">
+      <h1>Asisten Rekap</h1>
+      <button type="button" data-shut>Tutup</button>
+    </div>
+    <div id="msgs"></div>
+    <div class="quick-chips" id="quickChips">
+      <button type="button" class="soft" data-ask="Rekap minggu ini">Rekap minggu ini</button>
+      <button type="button" class="soft" data-ask="Rekap bulan ini">Rekap bulan ini</button>
+      <button type="button" class="soft" data-ask="Siapa yang bayar bulan ini?">Yang bayar</button>
+      <button type="button" class="soft" data-ask="Pengeluaran bulan ini">Pengeluaran</button>
+      <button type="button" class="soft" data-ask="Saldo sekarang">Saldo</button>
+    </div>
+    <form id="cf" class="row">
+      <input id="ci" placeholder="Tulis perintah (mis. rekap bulan lalu)" aria-label="Perintah" autocomplete="off" enterkeyhint="send">
+      <button class="pri">Kirim</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg"></dialog>
+  <input id="restoreInput" type="file" accept="application/json,.json" hidden>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'kas';
+    const FB_CFG_KEY = 'kas_firebase_cfg';
+    const FB_ROOM_KEY = 'kas_firebase_room';
+    const DEFAULT_ROOM = 'pmr-utama';
+    const APP_ID = 'keuangan-pmr';
+    const BACKUP_VERSION = 1;
+    const FB_SDK_VER = '10.12.5';
+
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const rp = n => (n < 0 ? '−' : '') + 'Rp' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+    const when = t => new Date(t).toLocaleString('id-ID', {
+      day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+    const dateShort = t => new Date(t).toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    });
+    const localInput = t => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    const todayStamp = () => localInput(Date.now()).slice(0, 10);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || DEFAULT_ROOM;
+
+    let data = {};
+    let tab = 'home';
+    let pid = null;
+    let filter = 'all';
+    let q = '';
+    let mode = 'week';
+    let offset = 0;
+    let chat = [];
+    let col = null;
+    let db = null;
+    let unsubscribe = null;
+    let syncState = 'local'; // 'local' | 'connecting' | 'online' | 'error'
+    let syncError = '';
+    let toastTimer = null;
+    let armed = null;
+    let armedTimer = null;
+    let pendingRestore = null;
+
+    const projects = (includeArch = false) => Object.values(data)
+      .filter(d => d && d.kind === 'p' && (includeArch || !d.arch))
+      .sort((a, b) => (a.made || 0) - (b.made || 0));
+
+    const txs = p => Object.values(data)
+      .filter(d => d && d.kind === 't' && d.pid === p && !d.del)
+      .sort((a, b) => (b.time || 0) - (a.time || 0));
+
+    const allActiveTxs = () => Object.values(data).filter(d => d && d.kind === 't' && !d.del);
+    const sum = (l, type) => l.filter(t => t.type === type).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const bal = l => sum(l, 'in') - sum(l, 'out');
+
+    function toast(msg) {
+      const el = $('#toast');
+      (document.querySelector('dialog[open]') || document.body).append(el);
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+    }
+
+    function clearArm() {
+      armed = null;
+      clearTimeout(armedTimer);
+    }
+
+    function armButton(btn, label) {
+      if (armed === btn) {
+        clearArm();
+        return true;
+      }
+      clearArm();
+      armed = btn;
+      const prev = btn.textContent;
+      btn.textContent = label;
+      armedTimer = setTimeout(() => {
+        if (armed === btn) {
+          btn.textContent = prev;
+          armed = null;
+        }
+      }, 4500);
+      return false;
+    }
+
+    function readLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function persistLocal(nextData = data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
+    }
+
+    function updateSyncBadge() {
+      const wrap = $('#syncBadgeWrap');
+      if (!wrap) return;
+      if (syncState === 'online') {
+        const room = slug(localStorage.getItem(FB_ROOM_KEY) || DEFAULT_ROOM);
+        wrap.innerHTML = `<span class="badge online"><span class="dot"></span>Cloud tersinkron · ${esc(room)}</span>`;
+      } else if (syncState === 'connecting') {
+        wrap.innerHTML = `<span class="badge warn"><span class="dot"></span>Menghubungkan ke cloud…</span>`;
+      } else if (syncState === 'error') {
+        wrap.innerHTML = `<span class="badge warn"><span class="dot"></span>Cloud bermasalah · mode lokal</span>`;
+      } else {
+        wrap.innerHTML = `<span class="badge"><span class="dot"></span>Penyimpanan lokal</span>`;
+      }
+    }
+
+    async function save(d) {
+      try {
+        const next = { ...data, [d.id]: d };
+        if (col && syncState === 'online') {
+          await col.doc(d.id).set(d);
+          data = next;
+          try { persistLocal(data); } catch {}
+        } else {
+          persistLocal(next);
+          data = next;
+        }
+        render();
+        return true;
+      } catch (e) {
+        console.error('save error:', e);
+        toast('Gagal menyimpan. Periksa koneksi atau penyimpanan.');
+        return false;
+      }
+    }
+
+    async function pushBatchToCloud(items) {
+      if (!db || !col) return;
+      const entries = Object.values(items).filter(isValidItem);
+      for (let i = 0; i < entries.length; i += 400) {
+        const batch = db.batch();
+        for (const item of entries.slice(i, i + 400)) {
+          batch.set(col.doc(item.id), item);
+        }
+        await batch.commit();
+      }
+    }
+
+    function isValidItem(d) {
+      if (!d || typeof d !== 'object') return false;
+      if (typeof d.id !== 'string' || !d.id.trim()) return false;
+      if (d.kind === 'p') {
+        return typeof d.name === 'string' && d.name.trim().length > 0;
+      }
+      if (d.kind === 't') {
+        return typeof d.pid === 'string'
+          && (d.type === 'in' || d.type === 'out')
+          && Number.isFinite(Number(d.amount)) && Number(d.amount) >= 0
+          && typeof d.name === 'string';
+      }
+      return false;
+    }
+
+    function normalizeItem(d) {
+      if (d.kind === 'p') {
+        return {
+          id: String(d.id),
+          kind: 'p',
+          name: String(d.name).trim().slice(0, 40),
+          made: Number(d.made) || Date.now(),
+          ...(d.arch ? { arch: true } : {})
+        };
+      }
+      return {
+        id: String(d.id),
+        kind: 't',
+        pid: String(d.pid),
+        type: d.type === 'out' ? 'out' : 'in',
+        amount: Math.round(Number(d.amount)),
+        name: String(d.name).trim(),
+        note: String(d.note || '').trim(),
+        time: Number(d.time) || Date.now(),
+        hist: Array.isArray(d.hist) ? d.hist : [],
+        ...(d.del ? { del: true } : {})
+      };
+    }
+
+    function range(m, off) {
+      if (m === 'all') return [null, null];
+      const a = new Date();
+      a.setHours(0, 0, 0, 0);
+      if (m === 'week') {
+        a.setDate(a.getDate() - ((a.getDay() + 6) % 7) + off * 7);
+        const b = new Date(a);
+        b.setDate(b.getDate() + 7);
+        return [a, b];
+      }
+      a.setDate(1);
+      a.setMonth(a.getMonth() + off);
+      const b = new Date(a);
+      b.setMonth(b.getMonth() + 1);
+      return [a, b];
+    }
+
+    function recap(p, m, off) {
+      const proj = data[p];
+      if (!proj) return null;
+      const [a, b] = range(m, off);
+      const all = txs(p);
+      const list = (!a || !b) ? all : all.filter(t => t.time >= a.getTime() && t.time < b.getTime());
+      const start = (!a || !b) ? 0 : bal(all.filter(t => t.time < a.getTime()));
+      const period = (!a || !b)
+        ? 'Semua waktu'
+        : `${dateShort(a.getTime())} s.d. ${dateShort(b.getTime() - 1)}`;
+      return {
+        project: proj.name,
+        period,
+        start,
+        in: sum(list, 'in'),
+        out: sum(list, 'out'),
+        end: start + bal(list),
+        list
+      };
+    }
+
+    const recapText = r => (
+      `Rekap ${r.project}\n${r.period}\n\n` +
+      `Saldo awal: ${rp(r.start)}\n` +
+      `Uang masuk: ${rp(r.in)}\n` +
+      `Uang keluar: ${rp(r.out)}\n` +
+      `Saldo akhir: ${rp(r.end)}\n\n` +
+      (r.list.length
+        ? r.list.map(t => `${t.type === 'in' ? '+' : '−'} ${rp(t.amount)} ${t.name} (${when(t.time)})${t.note ? ' — ' + t.note : ''}`).join('\n')
+        : 'Belum ada transaksi.')
+    );
+
+    const rowHtml = t => (
+      `<button class="tx" data-tx="${esc(t.id)}">` +
+      `<span style="min-width:0;overflow-wrap:anywhere">` +
+      `<b>${esc(t.name)}</b>` +
+      `<small>${when(t.time)}${t.hist?.length ? ', diubah' : ''}</small>` +
+      `${t.note ? `<small>${esc(t.note)}</small>` : ''}` +
+      `</span>` +
+      `<span class="amt ${t.type === 'in' ? 'in' : 'out'}">${t.type === 'in' ? '+' : '−'}${rp(t.amount)}</span>` +
+      `</button>`
+    );
+
+    const chips = (items, cur, attr) => items
+      .map(([k, v]) => `<button type="button" data-${attr}="${esc(k)}" class="${k === cur ? 'pri' : ''}">${esc(v)}</button>`)
+      .join('');
+
+    function txListHtml() {
+      const term = q.trim().toLowerCase();
+      const l = txs(pid).filter(t => (
+        (filter === 'all' || t.type === filter) &&
+        (!term || t.name.toLowerCase().includes(term) || (t.note || '').toLowerCase().includes(term))
+      ));
+      return l.map(rowHtml).join('') || '<div class="card">Belum ada transaksi di sini. Tekan + untuk mencatat.</div>';
+    }
+
+    function render() {
+      updateSyncBadge();
+      const ps = projects();
+      if (!ps.some(p => p.id === pid)) pid = ps[0]?.id || null;
+      $('#projects').innerHTML = chips(ps.map(p => [p.id, p.name]), pid, 'p');
+      document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
+
+      const v = $('#view');
+      if (!pid) {
+        v.innerHTML = (
+          `<div class="card">` +
+          `<b>Buat project pertama</b>` +
+          `<small>Setiap project memiliki saldo dan rekap terpisah.</small>` +
+          `<div class="row wrap" style="margin-top:12px">` +
+          `<button class="pri" data-make="Kas Utama PMR">Kas Utama PMR</button>` +
+          `<button class="soft" data-make="Event / Lomba">Event / Lomba</button>` +
+          `<button class="soft" data-make="Bakti Sosial">Bakti Sosial</button>` +
+          `</div>` +
+          `</div>`
+        );
+        return;
+      }
+
+      if (tab === 'home') {
+        const l = txs(pid);
+        v.innerHTML = (
+          `<div class="hero">` +
+          `<small>Saldo ${esc(data[pid].name)}</small>` +
+          `<b>${rp(bal(l))}</b>` +
+          `<small>Masuk ${rp(sum(l, 'in'))} · Keluar ${rp(sum(l, 'out'))}</small>` +
+          `</div>` +
+          `<div class="row between" style="margin-top:10px">` +
+          `<button id="ren">Ubah project</button>` +
+          `<small>${l.length} transaksi</small>` +
+          `</div>` +
+          `<h2>Transaksi</h2>` +
+          `<input id="q" placeholder="Cari nama atau catatan" aria-label="Cari transaksi" value="${esc(q)}">` +
+          `<div class="row scroll">${chips([['all', 'Semua'], ['in', 'Masuk'], ['out', 'Keluar']], filter, 'f')}</div>` +
+          `<div id="list">${txListHtml()}</div>`
+        );
+      } else if (tab === 'rekap') {
+        const r = recap(pid, mode, offset);
+        if (!r) return;
+        const navPeriod = mode === 'all'
+          ? `<div class="card" style="padding:10px 14px;text-align:center"><small>Menampilkan seluruh transaksi ${esc(r.project)}</small></div>`
+          : `<div class="row between"><button data-o="-1">Sebelumnya</button><small style="text-align:center">${esc(r.period)}</small><button data-o="1">Berikutnya</button></div>`;
+        v.innerHTML = (
+          `<div class="row scroll">${chips([['week', 'Mingguan'], ['month', 'Bulanan'], ['all', 'Semua']], mode, 'm')}</div>` +
+          navPeriod +
+          `<div class="hero" style="margin:12px 0">` +
+          `<small>Saldo akhir · ${esc(r.project)}</small>` +
+          `<b>${rp(r.end)}</b>` +
+          `${mode === 'all' ? '' : `<small>Saldo awal ${rp(r.start)}</small>`}` +
+          `<small>Masuk ${rp(r.in)} · Keluar ${rp(r.out)}</small>` +
+          `</div>` +
+          `<div class="row wrap">` +
+          `<button class="pri" id="copy">Salin rekap</button>` +
+          `<button class="pri" id="pdf">Ekspor PDF</button>` +
+          `<button class="soft" id="csv">Ekspor CSV</button>` +
+          `</div>` +
+          `<h2>Rincian (${r.list.length})</h2>` +
+          (r.list.map(rowHtml).join('') || '<div class="card">Tidak ada transaksi pada periode ini.</div>')
+        );
+      }
+    }
+
+    function renderChat() {
+      const box = $('#msgs');
+      const intro = '<div class="card">Tanyakan rekap keuangan langsung dari data. Contoh: “Rekap bulan ini”, “Siapa yang bayar minggu lalu?”, atau “Saldo Event / Lomba”.</div>';
+      box.innerHTML = intro + chat.map((m, i) => (
+        `<div class="card msg ${m.role === 'user' ? 'me' : ''}">${esc(m.content)}` +
+        (m.rec ? `<div class="row wrap" style="margin-top:8px"><button type="button" class="pri" data-cc="${i}">Salin</button><button type="button" class="soft" data-cpdf="${i}">PDF</button></div>` : '') +
+        `</div>`
+      )).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Berhasil disalin');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.append(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        toast(ok ? 'Berhasil disalin' : 'Tidak bisa menyalin di perangkat ini.');
+      }
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportPdf(r) {
+      if (!window.jspdf) {
+        toast('Pembuat PDF belum selesai dimuat. Coba sebentar lagi.');
+        return;
+      }
+      const d = new window.jspdf.jsPDF();
+      let y = 18;
+      const line = (t, size = 11, bold = false) => {
+        d.setFontSize(size);
+        d.setFont('helvetica', bold ? 'bold' : 'normal');
+        const safe = String(t).replace(/−/g, '-');
+        for (const l of d.splitTextToSize(safe, 180)) {
+          if (y > 280) { d.addPage(); y = 18; }
+          d.text(l, 15, y);
+          y += size * 0.55;
+        }
+      };
+      line('Keuangan PMR - Rekap ' + r.project, 16, true);
+      line('Periode: ' + r.period, 10);
+      line('Dicetak: ' + when(Date.now()), 9);
+      y += 4;
+      line('Saldo awal: ' + rp(r.start));
+      line('Uang masuk: ' + rp(r.in));
+      line('Uang keluar: ' + rp(r.out));
+      line('Saldo akhir: ' + rp(r.end), 12, true);
+      y += 4;
+      line('Rincian transaksi (' + r.list.length + ')', 12, true);
+      r.list.forEach((t, i) => {
+        line(`${i + 1}. ${t.name}   ${t.type === 'in' ? '+' : '-'}${rp(t.amount)}`, 11, true);
+        line(when(t.time) + (t.note ? ' — ' + t.note : ''), 9);
+        y += 2;
+      });
+      if (!r.list.length) line('Belum ada transaksi.');
+      const filename = ('rekap-' + r.project + '-' + todayStamp()).replace(/[^\w-]+/g, '-').toLowerCase() + '.pdf';
+      d.save(filename);
+      toast('PDF diunduh');
+    }
+
+    function exportCsv(r) {
+      const qCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['No', 'Tanggal', 'Jenis', 'Nama / Keperluan', 'Nominal (Rp)', 'Catatan'].map(qCsv).join(',');
+      const rows = r.list.map((t, i) => [
+        i + 1,
+        when(t.time),
+        t.type === 'in' ? 'Masuk' : 'Keluar',
+        t.name,
+        t.type === 'in' ? t.amount : -t.amount,
+        t.note || ''
+      ].map(qCsv).join(','));
+      const csv = '\uFEFF' + [header, ...rows].join('\r\n');
+      const filename = ('rekap-' + r.project + '-' + todayStamp()).replace(/[^\w-]+/g, '-').toLowerCase() + '.csv';
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), filename);
+      toast('CSV diunduh');
+    }
+
+    function backupJson() {
+      const payload = {
+        app: APP_ID,
+        version: BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        stats: {
+          projects: projects(true).length,
+          transactions: Object.values(data).filter(d => d && d.kind === 't').length
+        },
+        items: data
+      };
+      const filename = `${APP_ID}-backup-${todayStamp()}.json`;
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), filename);
+      toast('Backup JSON berhasil diunduh');
+    }
+
+    function parseBackupFile(text) {
+      let raw;
+      try { raw = JSON.parse(text); } catch { throw new Error('File bukan JSON yang valid.'); }
+      const source = (raw && typeof raw === 'object' && raw.items && typeof raw.items === 'object') ? raw.items : raw;
+      if (!source || typeof source !== 'object' || Array.isArray(source)) {
+        throw new Error('Struktur backup tidak dikenali.');
+      }
+      const cleaned = {};
+      let pCount = 0;
+      let tCount = 0;
+      for (const [k, v] of Object.entries(source)) {
+        const candidate = v && typeof v === 'object' ? { ...v, id: v.id || k } : null;
+        if (!isValidItem(candidate)) continue;
+        const norm = normalizeItem(candidate);
+        cleaned[norm.id] = norm;
+        if (norm.kind === 'p') pCount++;
+        if (norm.kind === 't') tCount++;
+      }
+      if (!pCount && !tCount) throw new Error('Tidak ada data project/transaksi valid di dalam file.');
+      return { items: cleaned, pCount, tCount };
+    }
+
+    function askLocal(text) {
+      chat.push({ role: 'user', content: text });
+      if (!pid) {
+        chat.push({ role: 'assistant', content: 'Buat project terlebih dahulu agar saya bisa membuat rekap.' });
+        return renderChat();
+      }
+      const lower = text.toLowerCase();
+      const found = projects().find(p => lower.includes(p.name.toLowerCase())) || data[pid];
+      const periodMode = /semua|seluruh|total keseluruhan/.test(lower)
+        ? 'all'
+        : /bulan/.test(lower)
+          ? 'month'
+          : 'week';
+      const off = (periodMode !== 'all' && /lalu|sebelum|kemarin/.test(lower)) ? -1 : 0;
+      const r = recap(found.id, periodMode, off);
+      if (!r) return;
+
+      if (/siapa|bayar|masuk|pemasukan/.test(lower) && !/rekap/.test(lower)) {
+        const ins = r.list.filter(t => t.type === 'in');
+        const msg = ins.length
+          ? `Uang masuk ${r.project} (${r.period})\nTotal: ${rp(r.in)} (${ins.length} transaksi)\n\n` +
+            ins.map((t, i) => `${i + 1}. ${t.name} — +${rp(t.amount)} (${when(t.time)})`).join('\n')
+          : `Belum ada uang masuk pada ${r.project} (${r.period}).`;
+        chat.push({ role: 'assistant', content: msg, rec: r });
+      } else if (/keluar|pengeluaran|beli|belanja/.test(lower) && !/rekap/.test(lower)) {
+        const outs = r.list.filter(t => t.type === 'out');
+        const msg = outs.length
+          ? `Uang keluar ${r.project} (${r.period})\nTotal: ${rp(r.out)} (${outs.length} transaksi)\n\n` +
+            outs.map((t, i) => `${i + 1}. ${t.name} — −${rp(t.amount)} (${when(t.time)})`).join('\n')
+          : `Belum ada uang keluar pada ${r.project} (${r.period}).`;
+        chat.push({ role: 'assistant', content: msg, rec: r });
+      } else if (/saldo/.test(lower) && !/rekap/.test(lower)) {
+        const all = txs(found.id);
+        chat.push({
+          role: 'assistant',
+          content: `Saldo ${r.project} saat ini: ${rp(bal(all))}\nTotal masuk: ${rp(sum(all, 'in'))}\nTotal keluar: ${rp(sum(all, 'out'))}\nJumlah transaksi: ${all.length}`,
+          rec: recap(found.id, 'all', 0)
+        });
+      } else {
+        chat.push({ role: 'assistant', content: recapText(r), rec: r });
+      }
+      renderChat();
+    }
+
+    function openDialog(html) {
+      clearArm();
+      const d = $('#dlg');
+      d.innerHTML = html + '<button type="button" data-close style="margin-top:10px" class="btn-block">Tutup</button>';
+      if (!d.open) d.showModal();
+    }
+
+    function txForm(t) {
+      if (!pid) return toast('Buat project dulu.');
+      openDialog(
+        `<form id="tf" data-id="${esc(t?.id || '')}">` +
+        `<h1>${t ? 'Ubah' : 'Tambah'} transaksi</h1>` +
+        `<label for="ty">Jenis</label>` +
+        `<select id="ty"><option value="in">Uang masuk</option><option value="out" ${t?.type === 'out' ? 'selected' : ''}>Uang keluar</option></select>` +
+        `<label for="am">Nominal (Rp)</label>` +
+        `<input id="am" inputmode="numeric" autocomplete="off" autofocus required placeholder="0" value="${t ? Number(t.amount).toLocaleString('id-ID') : ''}">` +
+        `<label for="nm">Nama pembayar atau keperluan</label>` +
+        `<input id="nm" required value="${esc(t?.name)}">` +
+        `<label for="nt">Catatan (opsional)</label>` +
+        `<input id="nt" value="${esc(t?.note)}">` +
+        `<label for="tm">Waktu (kosongkan agar otomatis)</label>` +
+        `<input id="tm" type="datetime-local" value="${t ? localInput(t.time) : ''}">` +
+        `<div class="row" style="margin-top:14px">` +
+        `<button class="pri" style="flex:1">Simpan</button>` +
+        `${t ? '<button type="button" id="del" class="danger">Hapus</button>' : ''}` +
+        `</div></form>` +
+        `${t?.hist?.length ? `<h3>Riwayat perubahan</h3><div class="card" style="padding:10px 12px">` + t.hist.map(h => `<small style="margin-bottom:4px">${when(h.at)}: sebelumnya ${h.type === 'in' ? '+' : '−'}${rp(h.amount)}, ${esc(h.name)}, ${when(h.time)}</small>`).join('') + `</div>` : ''}`
+      );
+    }
+
+    function projectForm(p) {
+      openDialog(
+        `<form id="pf" data-id="${esc(p?.id || '')}">` +
+        `<h1>${p ? 'Ubah' : 'Tambah'} project</h1>` +
+        `<label for="pn">Nama project</label>` +
+        `<input id="pn" required maxlength="40" placeholder="Mis. Kas Utama PMR" value="${esc(p?.name)}">` +
+        `<div class="row" style="margin-top:14px">` +
+        `<button class="pri" style="flex:1">Simpan</button>` +
+        `${p ? '<button type="button" id="arch" class="danger">Arsipkan</button>' : ''}` +
+        `</div></form>`
+      );
+    }
+
+    function restoreConfirmDialog(info) {
+      pendingRestore = info;
+      openDialog(
+        `<h1>Konfirmasi Restore JSON</h1>` +
+        `<div class="card" style="margin-top:10px">` +
+        `<b>Backup terdeteksi valid</b>` +
+        `<small>${info.pCount} project · ${info.tCount} transaksi</small>` +
+        `</div>` +
+        `<p class="hint" style="margin-bottom:12px">Pilih <b>Gabungkan</b> untuk menambahkan/memperbarui tanpa menghapus data lama, atau <b>Ganti Semua</b> untuk mengganti seluruh data saat ini.</p>` +
+        `<div class="row wrap">` +
+        `<button type="button" class="pri" id="rsMerge" style="flex:1">Gabungkan</button>` +
+        `<button type="button" class="danger" id="rsReplace">Ganti Semua</button>` +
+        `</div>`
+      );
+    }
+
+    function dataDialog() {
+      const activeP = projects(false).length;
+      const archived = projects(true).filter(p => p.arch);
+      const activeT = allActiveTxs().length;
+      const savedCfg = localStorage.getItem(FB_CFG_KEY) || '';
+      const savedRoom = localStorage.getItem(FB_ROOM_KEY) || DEFAULT_ROOM;
+      let statusLabel = 'Penyimpanan lokal (perangkat ini saja)';
+      let badgeCls = '';
+      if (syncState === 'online') {
+        statusLabel = `Terhubung ke Cloud Firebase (ruang: ${slug(savedRoom)})`;
+        badgeCls = 'online';
+      } else if (syncState === 'connecting') {
+        statusLabel = 'Sedang menghubungkan ke Firebase…';
+        badgeCls = 'warn';
+      } else if (syncState === 'error') {
+        statusLabel = `Gagal terhubung: ${syncError || 'Periksa konfigurasi'} (menggunakan lokal)`;
+        badgeCls = 'warn';
+      }
+
+      openDialog(
+        `<h1>Data &amp; Sinkronisasi</h1>` +
+        `<div style="margin:8px 0 10px"><span class="badge ${badgeCls}"><span class="dot"></span>${esc(statusLabel)}</span></div>` +
+        `<div class="stat-grid">` +
+        `<div class="stat-box"><small>Project aktif</small><b>${activeP}</b></div>` +
+        `<div class="stat-box"><small>Transaksi aktif</small><b>${activeT}</b></div>` +
+        `</div>` +
+        `<h3>Backup &amp; Restore JSON</h3>` +
+        `<div class="card">` +
+        `<p class="hint" style="margin-bottom:10px">Simpan cadangan seluruh project &amp; transaksi ke file JSON, atau pulihkan dari backup sebelumnya.</p>` +
+        `<div class="row wrap">` +
+        `<button type="button" class="pri" id="btnBackup" style="flex:1;white-space:nowrap">Backup JSON</button>` +
+        `<button type="button" class="soft" id="btnRestore" style="flex:1;white-space:nowrap">Restore JSON</button>` +
+        `</div>` +
+        `</div>` +
+        `<h3>Sinkronisasi Cloud (Firebase Firestore)</h3>` +
+        `<div class="card">` +
+        `<p class="hint" style="margin-bottom:8px">Opsional: hubungkan ke project Firebase Anda sendiri agar data tersinkron real-time antar HP bendahara. Konfigurasi disimpan aman di browser ini saja.</p>` +
+        `<form id="fbf">` +
+        `<label for="fbRoom">Kode ruang organisasi</label>` +
+        `<input id="fbRoom" placeholder="pmr-utama" value="${esc(savedRoom)}">` +
+        `<label for="fbCfg">Konfigurasi Firebase (JSON / snippet JS)</label>` +
+        `<textarea id="fbCfg" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${esc(savedCfg)}</textarea>` +
+        `<div class="row wrap" style="margin-top:10px">` +
+        `<button class="pri" style="flex:1">${syncState === 'online' ? 'Simpan &amp; Hubungkan Ulang' : 'Hubungkan Cloud'}</button>` +
+        `${savedCfg ? '<button type="button" id="fbDisconnect" class="danger">Putuskan</button>' : ''}` +
+        `</div>` +
+        `${syncState === 'online' ? '<button type="button" id="fbPushLocal" class="soft btn-block" style="margin-top:8px">Unggah data saat ini ke Cloud</button>' : ''}` +
+        `</form>` +
+        `</div>` +
+        (archived.length ? (
+          `<h3>Project Diarsipkan (${archived.length})</h3><div class="card">` +
+          archived.map(p => `<div class="arch-item"><span><b>${esc(p.name)}</b></span><button type="button" class="soft" data-unarch="${esc(p.id)}">Pulihkan</button></div>`).join('') +
+          `</div>`
+        ) : '') +
+        `<h3>Zona Bahaya</h3>` +
+        `<button type="button" id="wipeLocal" class="danger btn-block">Hapus semua data lokal</button>`
+      );
+    }
+
+    function parseFirebaseConfig(input) {
+      const trimmed = String(input || '').trim();
+      if (!trimmed) throw new Error('Tempel konfigurasi Firebase terlebih dahulu.');
+      // First try plain JSON directly.
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && obj.apiKey && obj.projectId) return obj;
+      } catch {}
+
+      // Safely extract object body from a JS snippet like `const firebaseConfig = { ... };`
+      const start = trimmed.indexOf('{');
+      const end = trimmed.lastIndexOf('}');
+      if (start === -1 || end <= start) throw new Error('Format konfigurasi tidak valid.');
+      let body = trimmed.slice(start, end + 1);
+      body = body.replace(/^\s*\/\/[^\n]*/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      body = body.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+      body = body.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"');
+      body = body.replace(/,\s*([}\]])/g, '$1');
+      let obj;
+      try {
+        obj = JSON.parse(body);
+      } catch {
+        throw new Error('Gagal membaca JSON. Pastikan memakai format firebaseConfig yang benar.');
+      }
+      if (!obj || !obj.apiKey || !obj.projectId) {
+        throw new Error('Konfigurasi harus memiliki minimal apiKey dan projectId.');
+      }
+      return obj;
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Gagal memuat SDK Firebase. Periksa koneksi internet.'));
+        document.head.append(s);
+      });
+    }
+
+    async function connectFirebase(rawCfg, rawRoom, options = { pushLocalIfEmpty: false }) {
+      const cfg = parseFirebaseConfig(rawCfg);
+      const room = slug(rawRoom || DEFAULT_ROOM);
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+      syncState = 'connecting';
+      syncError = '';
+      render();
+
+      try {
+        await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-app-compat.js`);
+        await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-firestore-compat.js`);
+
+        const appName = APP_ID + '-' + room;
+        const existing = window.firebase.apps.find(a => a.name === appName);
+        if (existing) await existing.delete();
+        const app = window.firebase.initializeApp(cfg, appName);
+        db = app.firestore();
+        col = db.collection('kas_org').doc(room).collection('items');
+
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg, null, 2));
+        localStorage.setItem(FB_ROOM_KEY, room);
+
+        await new Promise((resolve, reject) => {
+          let settled = false;
+          unsubscribe = col.onSnapshot(async snap => {
+            const remote = {};
+            snap.forEach(doc => {
+              const d = doc.data();
+              if (d && isValidItem({ ...d, id: d.id || doc.id })) {
+                remote[d.id || doc.id] = normalizeItem({ ...d, id: d.id || doc.id });
+              }
+            });
+            if (!settled && options.pushLocalIfEmpty && snap.empty && Object.keys(data).length > 0) {
+              try {
+                await pushBatchToCloud(data);
+              } catch (err) {
+                console.error('initial push error:', err);
+              }
+            } else {
+              data = remote;
+              try { persistLocal(data); } catch {}
+            }
+            syncState = 'online';
+            syncError = '';
+            if (!document.activeElement || document.activeElement.id !== 'q') render();
+            if (!settled) { settled = true; resolve(); }
+          }, err => {
+            console.error('firestore snapshot error:', err);
+            syncState = 'error';
+            syncError = err?.message || 'Akses ditolak atau jaringan terputus.';
+            col = null;
+            render();
+            if (!settled) { settled = true; reject(err); }
+          });
+        });
+        return true;
+      } catch (err) {
+        syncState = 'error';
+        syncError = err?.message || 'Gagal terhubung ke Firebase.';
+        col = null;
+        render();
+        throw err;
+      }
+    }
+
+    function disconnectFirebase() {
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+      col = null;
+      db = null;
+      syncState = 'local';
+      syncError = '';
+      localStorage.removeItem(FB_CFG_KEY);
+      data = readLocal();
+      render();
+    }
+
+    const makeProject = name => {
+      const id = uid();
+      pid = id;
+      return save({ id, kind: 'p', name: name.trim().slice(0, 40), made: Date.now() });
+    };
+
+    const snapshotOf = t => ({ at: Date.now(), type: t.type, amount: t.amount, name: t.name, time: t.time });
+
+    document.addEventListener('click', async e => {
+      // Allow tapping backdrop to close dialog
+      if (e.target.tagName === 'DIALOG') {
+        e.target.close();
+        clearArm();
+        return;
+      }
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+
+      if (d.tab) { tab = d.tab; render(); }
+      else if (d.p) { pid = d.p; offset = 0; render(); }
+      else if (d.f) { filter = d.f; render(); }
+      else if (d.m) { mode = d.m; offset = 0; render(); }
+      else if (d.o) { offset += Number(d.o); render(); }
+      else if (d.make) { makeProject(d.make); }
+      else if (d.tx) { txForm(data[d.tx]); }
+      else if ('close' in d) { $('#dlg').close(); clearArm(); }
+      else if ('shut' in d) { $('#chatdlg').close(); }
+      else if (b.id === 'add') { txForm(); }
+      else if (b.id === 'newp') { projectForm(); }
+      else if (b.id === 'ren') { projectForm(data[pid]); }
+      else if (b.id === 'dataBtn') { dataDialog(); }
+      else if (b.id === 'copy') { const r = recap(pid, mode, offset); if (r) copyText(recapText(r)); }
+      else if (b.id === 'pdf') { const r = recap(pid, mode, offset); if (r) exportPdf(r); }
+      else if (b.id === 'csv') { const r = recap(pid, mode, offset); if (r) exportCsv(r); }
+      else if (b.id === 'fab') { renderChat(); $('#chatdlg').showModal(); }
+      else if (d.ask) { askLocal(d.ask); }
+      else if (d.cc) { const rec = chat[Number(d.cc)]?.rec; if (rec) copyText(recapText(rec)); }
+      else if (d.cpdf) { const rec = chat[Number(d.cpdf)]?.rec; if (rec) exportPdf(rec); }
+      else if (b.id === 'btnBackup') { backupJson(); }
+      else if (b.id === 'btnRestore') { $('#restoreInput').value = ''; $('#restoreInput').click(); }
+      else if (d.unarch) {
+        const proj = data[d.unarch];
+        if (proj && await save({ ...proj, arch: false })) {
+          pid = proj.id;
+          toast(`Project "${proj.name}" dipulihkan`);
+          dataDialog();
+        }
+      } else if (b.id === 'rsMerge' || b.id === 'rsReplace') {
+        if (!pendingRestore) return;
+        if (b.id === 'rsReplace' && !armButton(b, 'Yakin ganti semua?')) return;
+        const prevData = data;
+        const next = b.id === 'rsMerge' ? { ...data, ...pendingRestore.items } : { ...pendingRestore.items };
+        try {
+          persistLocal(next);
+          data = next;
+          if (syncState === 'online' && col && db) {
+            if (b.id === 'rsReplace') {
+              const removed = Object.keys(prevData).filter(id => !(id in pendingRestore.items));
+              for (let i = 0; i < removed.length; i += 400) {
+                const batch = db.batch();
+                for (const id of removed.slice(i, i + 400)) batch.delete(col.doc(id));
+                await batch.commit();
+              }
+            }
+            await pushBatchToCloud(pendingRestore.items);
+          }
+          pendingRestore = null;
+          $('#dlg').close();
+          render();
+          toast(b.id === 'rsMerge' ? 'Data berhasil digabungkan' : 'Data berhasil diganti dari backup');
+        } catch (err) {
+          console.error('restore error:', err);
+          toast('Gagal memulihkan data.');
+        }
+      } else if (b.id === 'fbDisconnect') {
+        if (!armButton(b, 'Tekan lagi untuk putuskan')) return;
+        disconnectFirebase();
+        toast('Sinkronisasi cloud diputuskan');
+        dataDialog();
+      } else if (b.id === 'fbPushLocal') {
+        b.disabled = true;
+        try {
+          await pushBatchToCloud(data);
+          toast('Semua data lokal diunggah ke Cloud');
+        } catch (err) {
+          console.error(err);
+          toast('Gagal mengunggah ke Cloud');
+        } finally {
+          b.disabled = false;
+        }
+      } else if (b.id === 'wipeLocal') {
+        if (syncState === 'online') {
+          toast('Putuskan sinkronisasi Cloud dulu sebelum menghapus data lokal.');
+          return;
+        }
+        if (!armButton(b, 'Tekan lagi untuk hapus SEMUA')) return;
+        data = {};
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        $('#dlg').close();
+        render();
+        toast('Semua data lokal telah dihapus');
+      } else if (b.id === 'del' || b.id === 'arch') {
+        const label = 'Tekan lagi untuk ' + (b.id === 'del' ? 'menghapus' : 'mengarsipkan');
+        if (!armButton(b, label)) return;
+        const x = data[b.form?.dataset?.id];
+        if (!x) return;
+        const updated = b.id === 'del'
+          ? { ...x, del: true, hist: [...(x.hist || []), snapshotOf(x)] }
+          : { ...x, arch: true };
+        if (await save(updated)) {
+          $('#dlg').close();
+          toast(b.id === 'del' ? 'Transaksi dihapus' : 'Project diarsipkan');
+        }
+      }
+    });
+
+    document.addEventListener('change', async e => {
+      if (e.target.id !== 'restoreInput') return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const info = parseBackupFile(text);
+        restoreConfirmDialog(info);
+      } catch (err) {
+        toast(err?.message || 'File backup tidak bisa dibaca.');
+      }
+    });
+
+    document.addEventListener('input', e => {
+      const i = e.target;
+      if (i.id === 'am') {
+        const before = i.value.slice(0, i.selectionStart || 0).replace(/\D/g, '').length;
+        const n = i.value.replace(/\D/g, '').slice(0, 15);
+        i.value = n ? Number(n).toLocaleString('id-ID') : '';
+        let pos = 0, c = 0;
+        while (pos < i.value.length && c < before) {
+          if (/\d/.test(i.value[pos++])) c++;
+        }
+        i.setSelectionRange(pos, pos);
+      } else if (i.id === 'q') {
+        q = i.value;
+        const el = $('#list');
+        if (el) el.innerHTML = txListHtml();
+      }
+    });
+
+    document.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.id === 'cf') {
+        const v = $('#ci').value.trim();
+        if (v) { $('#ci').value = ''; askLocal(v); }
+        return;
+      }
+      if (f.id === 'pf') {
+        const old = data[f.dataset.id];
+        const n = $('#pn').value.trim();
+        if (!n) return toast('Nama project tidak boleh kosong.');
+        const ok = await (old ? save({ ...old, name: n.slice(0, 40) }) : makeProject(n));
+        if (ok) { $('#dlg').close(); toast(old ? 'Project diperbarui' : 'Project dibuat'); }
+        return;
+      }
+      if (f.id === 'fbf') {
+        const btn = f.querySelector('.pri');
+        const rawCfg = $('#fbCfg').value;
+        const room = $('#fbRoom').value;
+        btn.disabled = true;
+        try {
+          await connectFirebase(rawCfg, room, { pushLocalIfEmpty: true });
+          toast('Berhasil terhubung ke Firebase Firestore');
+          dataDialog();
+        } catch (err) {
+          toast(err?.message || 'Gagal menghubungkan ke Firebase.');
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+      if (f.id === 'tf') {
+        const old = data[f.dataset.id];
+        const amount = Number($('#am').value.replace(/\D/g, ''));
+        const name = $('#nm').value.trim();
+        if (!Number.isSafeInteger(amount) || amount <= 0 || !name) {
+          return toast('Isi nama dan nominal berupa angka bulat.');
+        }
+        const tm = $('#tm').value;
+        const time = !tm
+          ? Date.now()
+          : (old && tm === localInput(old.time) ? old.time : new Date(tm).getTime());
+        const btn = f.querySelector('.pri');
+        btn.disabled = true;
+        const ok = await save({
+          ...(old || { id: uid(), kind: 't', pid }),
+          type: $('#ty').value === 'out' ? 'out' : 'in',
+          amount,
+          name,
+          note: $('#nt').value.trim(),
+          time,
+          hist: old ? [...(old.hist || []), snapshotOf(old)] : []
+        });
+        if (ok) {
+          $('#dlg').close();
+          toast('Transaksi tersimpan');
+        } else {
+          btn.disabled = false;
+        }
+      }
+    });
+
+    // Boot
+    data = readLocal();
+    render();
+    const savedFb = localStorage.getItem(FB_CFG_KEY);
+    if (savedFb) {
+      connectFirebase(savedFb, localStorage.getItem(FB_ROOM_KEY) || DEFAULT_ROOM, { pushLocalIfEmpty: false })
+        .catch(() => { /* fallback gracefully to local data */ });
+    }
+  })();
+  </script>
+</body>
+</html>
