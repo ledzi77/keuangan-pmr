@@ -8,8 +8,8 @@ Aplikasi web pencatat keuangan organisasi PMR yang ringan, responsif untuk HP ma
 
 - **Multi-Project** — Pisahkan kas berdasarkan kegiatan (mis. *Kas Utama PMR*, *Event / Lomba*, *Bakti Sosial*).
 - **Catat Transaksi** — Uang masuk/keluar, nominal otomatis berformat Rupiah, catatan opsional, waktu kustom, riwayat perubahan, serta arsip/hapus dengan konfirmasi 2-klik.
-- **Rekap & Laporan** — Rekap mingguan, bulanan, atau semua waktu; salin teks rekap, ekspor **PDF**, dan ekspor **CSV** (siap dibuka di Excel/Google Sheets).
-- **Asisten Rekap** — Jawab cepat pertanyaan seputar saldo, daftar pembayar, pengeluaran, dan rekap periode langsung dari data tanpa biaya API.
+- **Rekap & Laporan** — Rekap mingguan, bulanan, atau semua waktu; transaksi dengan nama sama otomatis digabung dengan rincian ke-1/ke-2 dan totalnya (tersedia toggle *Gabung* / *Satuan*); salin teks rekap, ekspor **PDF tabel** (`jspdf-autotable`), dan ekspor **CSV** (siap dibuka di Excel/Google Sheets).
+- **Asisten Rekap** — Jawab cepat pertanyaan seputar saldo, daftar pembayar, pengeluaran, rekap periode, maupun total transaksi **khusus satu nama** (mis. *"Budi udah transaksi berapa?"*), lengkap dengan tombol **Bersihkan** untuk mengosongkan riwayat chat.
 - **Backup & Restore JSON** — Unduh seluruh data sebagai cadangan JSON dan pulihkan kapan saja dengan opsi *Gabungkan (Merge)* atau *Ganti Semua (Replace)*.
 - **Sinkronisasi Cloud (Opsional — Firebase Firestore)** — Hubungkan project Firebase sendiri agar data tersinkron real-time antar HP bendahara.
 

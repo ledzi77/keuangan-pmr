@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -375,7 +376,10 @@
   <dialog id="chatdlg" aria-label="Asisten Rekap">
     <div class="row between">
       <h1>Asisten Rekap</h1>
-      <button type="button" data-shut>Tutup</button>
+      <div class="row">
+        <button type="button" id="clearChat" class="soft">Bersihkan</button>
+        <button type="button" data-shut>Tutup</button>
+      </div>
     </div>
     <div id="msgs"></div>
     <div class="quick-chips" id="quickChips">
@@ -386,7 +390,7 @@
       <button type="button" class="soft" data-ask="Saldo sekarang">Saldo</button>
     </div>
     <form id="cf" class="row">
-      <input id="ci" placeholder="Tulis perintah (mis. rekap bulan lalu)" aria-label="Perintah" autocomplete="off" enterkeyhint="send">
+      <input id="ci" placeholder="Tulis nama atau perintah (mis. Budi berapa?)" aria-label="Perintah" autocomplete="off" enterkeyhint="send">
       <button class="pri">Kirim</button>
     </form>
   </dialog>
@@ -416,6 +420,9 @@
     const dateShort = t => new Date(t).toLocaleDateString('id-ID', {
       day: 'numeric', month: 'short', year: 'numeric'
     });
+    const dateMini = t => new Date(t).toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'short'
+    });
     const localInput = t => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
     const todayStamp = () => localInput(Date.now()).slice(0, 10);
     const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -428,6 +435,8 @@
     let q = '';
     let mode = 'week';
     let offset = 0;
+    let recapView = 'grouped'; // 'grouped' | 'raw'
+    let lastGroups = new Map();
     let chat = [];
     let col = null;
     let db = null;
@@ -621,16 +630,59 @@
       };
     }
 
-    const recapText = r => (
-      `Rekap ${r.project}\n${r.period}\n\n` +
-      `Saldo awal: ${rp(r.start)}\n` +
-      `Uang masuk: ${rp(r.in)}\n` +
-      `Uang keluar: ${rp(r.out)}\n` +
-      `Saldo akhir: ${rp(r.end)}\n\n` +
-      (r.list.length
-        ? r.list.map(t => `${t.type === 'in' ? '+' : '−'} ${rp(t.amount)} ${t.name} (${when(t.time)})${t.note ? ' — ' + t.note : ''}`).join('\n')
-        : 'Belum ada transaksi.')
-    );
+    const normalizeName = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+    function groupByName(list) {
+      const map = new Map();
+      // Sort chronologically so items[0] is transaction ke-1, items[1] is ke-2, etc.
+      const chrono = [...list].sort((a, b) => (a.time || 0) - (b.time || 0));
+      for (const t of chrono) {
+        const cleanName = String(t.name || '').trim().replace(/\s+/g, ' ');
+        const key = `${normalizeName(cleanName)}__${t.type}`;
+        let g = map.get(key);
+        if (!g) {
+          g = { key, name: cleanName, type: t.type, total: 0, items: [], latestTime: 0 };
+          map.set(key, g);
+        }
+        g.items.push(t);
+        g.total += Number(t.amount || 0);
+        g.latestTime = Math.max(g.latestTime, Number(t.time || 0));
+      }
+      return [...map.values()].sort((a, b) => (b.latestTime || 0) - (a.latestTime || 0));
+    }
+
+    function groupDetailText(g, multiline = false) {
+      if (g.items.length === 1) {
+        const t = g.items[0];
+        return `${dateMini(t.time)}${t.note ? ' — ' + t.note : ''}`;
+      }
+      const parts = g.items.map((t, i) => `ke-${i + 1}: ${rp(t.amount)} (${dateMini(t.time)}${t.note ? ', ' + t.note : ''})`);
+      const head = `${g.items.length} kali transaksi`;
+      return multiline ? `${head}\n${parts.join('\n')}` : `${head} — ${parts.join(', ')}`;
+    }
+
+    function recapText(r) {
+      const groups = groupByName(r.list);
+      const body = groups.length
+        ? groups.map(g => {
+          const sign = g.type === 'in' ? '+' : '−';
+          if (g.items.length === 1) {
+            const t = g.items[0];
+            return `${sign} ${rp(g.total)} ${g.name} (${when(t.time)})${t.note ? ' — ' + t.note : ''}`;
+          }
+          const detail = g.items.map((t, i) => `ke-${i + 1} ${rp(t.amount)} (${dateMini(t.time)})`).join(', ');
+          return `${sign} ${rp(g.total)} ${g.name} (${g.items.length}x transaksi: ${detail})`;
+        }).join('\n')
+        : 'Belum ada transaksi.';
+      return (
+        `Rekap ${r.project}\n${r.period}\n\n` +
+        `Saldo awal: ${rp(r.start)}\n` +
+        `Uang masuk: ${rp(r.in)}\n` +
+        `Uang keluar: ${rp(r.out)}\n` +
+        `Saldo akhir: ${rp(r.end)}\n\n` +
+        body
+      );
+    }
 
     const rowHtml = t => (
       `<button class="tx" data-tx="${esc(t.id)}">` +
@@ -642,6 +694,21 @@
       `<span class="amt ${t.type === 'in' ? 'in' : 'out'}">${t.type === 'in' ? '+' : '−'}${rp(t.amount)}</span>` +
       `</button>`
     );
+
+    const groupedRowHtml = g => {
+      if (g.items.length === 1) return rowHtml(g.items[0]);
+      const parts = g.items.map((t, i) => `ke-${i + 1}: ${rp(t.amount)} (${dateMini(t.time)})`).join(' · ');
+      return (
+        `<button class="tx" data-grp="${esc(g.key)}">` +
+        `<span style="min-width:0;overflow-wrap:anywhere">` +
+        `<b>${esc(g.name)}</b>` +
+        `<small style="color:var(--blue);font-weight:600">${g.items.length} kali transaksi (ketuk untuk rincian)</small>` +
+        `<small>${esc(parts)}</small>` +
+        `</span>` +
+        `<span class="amt ${g.type === 'in' ? 'in' : 'out'}">${g.type === 'in' ? '+' : '−'}${rp(g.total)}</span>` +
+        `</button>`
+      );
+    };
 
     const chips = (items, cur, attr) => items
       .map(([k, v]) => `<button type="button" data-${attr}="${esc(k)}" class="${k === cur ? 'pri' : ''}">${esc(v)}</button>`)
@@ -699,9 +766,14 @@
       } else if (tab === 'rekap') {
         const r = recap(pid, mode, offset);
         if (!r) return;
+        const groups = groupByName(r.list);
+        lastGroups = new Map(groups.map(g => [g.key, g]));
         const navPeriod = mode === 'all'
           ? `<div class="card" style="padding:10px 14px;text-align:center"><small>Menampilkan seluruh transaksi ${esc(r.project)}</small></div>`
           : `<div class="row between"><button data-o="-1">Sebelumnya</button><small style="text-align:center">${esc(r.period)}</small><button data-o="1">Berikutnya</button></div>`;
+        const detailRows = recapView === 'grouped'
+          ? groups.map(groupedRowHtml).join('')
+          : r.list.map(rowHtml).join('');
         v.innerHTML = (
           `<div class="row scroll">${chips([['week', 'Mingguan'], ['month', 'Bulanan'], ['all', 'Semua']], mode, 'm')}</div>` +
           navPeriod +
@@ -716,20 +788,25 @@
           `<button class="pri" id="pdf">Ekspor PDF</button>` +
           `<button class="soft" id="csv">Ekspor CSV</button>` +
           `</div>` +
-          `<h2>Rincian (${r.list.length})</h2>` +
-          (r.list.map(rowHtml).join('') || '<div class="card">Tidak ada transaksi pada periode ini.</div>')
+          `<div class="row between" style="margin:20px 0 10px">` +
+          `<h2 style="margin:0">Rincian (${recapView === 'grouped' ? groups.length + ' nama' : r.list.length})</h2>` +
+          `<div class="row">${chips([['grouped', 'Gabung'], ['raw', 'Satuan']], recapView, 'rv')}</div>` +
+          `</div>` +
+          (detailRows || '<div class="card">Tidak ada transaksi pada periode ini.</div>')
         );
       }
     }
 
     function renderChat() {
       const box = $('#msgs');
-      const intro = '<div class="card">Tanyakan rekap keuangan langsung dari data. Contoh: “Rekap bulan ini”, “Siapa yang bayar minggu lalu?”, atau “Saldo Event / Lomba”.</div>';
+      const intro = '<div class="card">Tanyakan rekap atau cek total per nama langsung dari data. Contoh: “Budi udah transaksi berapa?”, “Rekap bulan ini”, atau “Siapa yang bayar?”.</div>';
       box.innerHTML = intro + chat.map((m, i) => (
         `<div class="card msg ${m.role === 'user' ? 'me' : ''}">${esc(m.content)}` +
         (m.rec ? `<div class="row wrap" style="margin-top:8px"><button type="button" class="pri" data-cc="${i}">Salin</button><button type="button" class="soft" data-cpdf="${i}">PDF</button></div>` : '') +
         `</div>`
       )).join('');
+      const clr = $('#clearChat');
+      if (clr) clr.disabled = chat.length === 0;
       box.scrollTop = box.scrollHeight;
     }
 
@@ -766,49 +843,163 @@
         toast('Pembuat PDF belum selesai dimuat. Coba sebentar lagi.');
         return;
       }
-      const d = new window.jspdf.jsPDF();
-      let y = 18;
-      const line = (t, size = 11, bold = false) => {
-        d.setFontSize(size);
-        d.setFont('helvetica', bold ? 'bold' : 'normal');
-        const safe = String(t).replace(/−/g, '-');
-        for (const l of d.splitTextToSize(safe, 180)) {
-          if (y > 280) { d.addPage(); y = 18; }
-          d.text(l, 15, y);
-          y += size * 0.55;
+      const d = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const safeTxt = t => String(t ?? '').replace(/−/g, '-');
+      const groups = groupByName(r.list);
+      const pageW = d.internal.pageSize.getWidth();
+      const titleText = safeTxt(r.title || ('Rekap ' + r.project));
+
+      // Header banner
+      d.setFillColor(7, 107, 230);
+      d.rect(0, 0, pageW, 30, 'F');
+      d.setTextColor(255, 255, 255);
+      d.setFont('helvetica', 'bold');
+      d.setFontSize(16);
+      d.text('Keuangan PMR', 14, 12);
+      d.setFont('helvetica', 'normal');
+      d.setFontSize(11);
+      d.text(titleText, 14, 19);
+      d.setFontSize(9);
+      d.text(`Periode: ${safeTxt(r.period)}   |   Dicetak: ${safeTxt(when(Date.now()))}`, 14, 25);
+
+      if (typeof d.autoTable !== 'function') {
+        toast('Plugin tabel PDF belum termuat. Muat ulang halaman.');
+        return;
+      }
+
+      // Summary KPI table
+      const summaryCols = r.hideStartBalance
+        ? [['Uang Masuk', 'Uang Keluar', 'Selisih / Total']]
+        : [['Saldo Awal', 'Uang Masuk', 'Uang Keluar', 'Saldo Akhir']];
+      const summaryVals = r.hideStartBalance
+        ? [[safeTxt(rp(r.in)), safeTxt(rp(r.out)), safeTxt(rp(r.in - r.out))]]
+        : [[safeTxt(rp(r.start)), safeTxt(rp(r.in)), safeTxt(rp(r.out)), safeTxt(rp(r.end))]];
+
+      d.autoTable({
+        startY: 36,
+        head: summaryCols,
+        body: summaryVals,
+        theme: 'grid',
+        margin: { left: 14, right: 14 },
+        styles: { font: 'helvetica', halign: 'center', fontSize: 10, cellPadding: 3.5, lineColor: [226, 232, 240] },
+        headStyles: { fillColor: [239, 246, 255], textColor: [30, 64, 175], fontStyle: 'bold', fontSize: 9 },
+        bodyStyles: { fontStyle: 'bold', textColor: [15, 23, 42] },
+        didParseCell: ctx => {
+          if (ctx.section !== 'body') return;
+          const idx = ctx.column.index;
+          if (r.hideStartBalance) {
+            if (idx === 0) ctx.cell.styles.textColor = [4, 120, 87];
+            if (idx === 1) ctx.cell.styles.textColor = [190, 18, 60];
+            if (idx === 2) ctx.cell.styles.textColor = [7, 107, 230];
+          } else {
+            if (idx === 1) ctx.cell.styles.textColor = [4, 120, 87];
+            if (idx === 2) ctx.cell.styles.textColor = [190, 18, 60];
+            if (idx === 3) ctx.cell.styles.textColor = [7, 107, 230];
+          }
         }
-      };
-      line('Keuangan PMR - Rekap ' + r.project, 16, true);
-      line('Periode: ' + r.period, 10);
-      line('Dicetak: ' + when(Date.now()), 9);
-      y += 4;
-      line('Saldo awal: ' + rp(r.start));
-      line('Uang masuk: ' + rp(r.in));
-      line('Uang keluar: ' + rp(r.out));
-      line('Saldo akhir: ' + rp(r.end), 12, true);
-      y += 4;
-      line('Rincian transaksi (' + r.list.length + ')', 12, true);
-      r.list.forEach((t, i) => {
-        line(`${i + 1}. ${t.name}   ${t.type === 'in' ? '+' : '-'}${rp(t.amount)}`, 11, true);
-        line(when(t.time) + (t.note ? ' — ' + t.note : ''), 9);
-        y += 2;
       });
-      if (!r.list.length) line('Belum ada transaksi.');
-      const filename = ('rekap-' + r.project + '-' + todayStamp()).replace(/[^\w-]+/g, '-').toLowerCase() + '.pdf';
+
+      const tableStartY = (d.lastAutoTable?.finalY || 54) + 7;
+      d.setTextColor(15, 23, 42);
+      d.setFont('helvetica', 'bold');
+      d.setFontSize(11);
+      d.text(`Tabel Rincian Transaksi (${groups.length} nama · ${r.list.length} transaksi)`, 14, tableStartY);
+
+      const bodyRows = groups.length
+        ? groups.map((g, i) => [
+          String(i + 1),
+          safeTxt(g.name),
+          g.type === 'in' ? 'Masuk' : 'Keluar',
+          safeTxt(groupDetailText(g, true)),
+          safeTxt((g.type === 'in' ? '+' : '-') + rp(g.total))
+        ])
+        : [['-', 'Belum ada transaksi pada periode ini.', '-', '-', '-']];
+
+      const footRows = [
+        [{ content: 'Total Uang Masuk', colSpan: 4, styles: { halign: 'right' } }, safeTxt('+' + rp(r.in))],
+        [{ content: 'Total Uang Keluar', colSpan: 4, styles: { halign: 'right' } }, safeTxt('-' + rp(r.out))],
+        [{ content: r.hideStartBalance ? 'Total Bersih' : 'Saldo Akhir', colSpan: 4, styles: { halign: 'right' } }, safeTxt(rp(r.hideStartBalance ? (r.in - r.out) : r.end))]
+      ];
+
+      d.autoTable({
+        startY: tableStartY + 3,
+        head: [['No', 'Nama / Keperluan', 'Jenis', 'Keterangan / Rincian', 'Total']],
+        body: bodyRows,
+        foot: footRows,
+        showFoot: 'lastPage',
+        theme: 'grid',
+        margin: { left: 14, right: 14, bottom: 16 },
+        styles: {
+          font: 'helvetica',
+          fontSize: 9,
+          cellPadding: 3,
+          valign: 'top',
+          lineColor: [226, 232, 240],
+          lineWidth: 0.25,
+          textColor: [15, 23, 42]
+        },
+        headStyles: {
+          fillColor: [7, 107, 230],
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          halign: 'left'
+        },
+        alternateRowStyles: { fillColor: [248, 250, 253] },
+        footStyles: {
+          fillColor: [239, 246, 255],
+          textColor: [15, 23, 42],
+          fontStyle: 'bold',
+          halign: 'right'
+        },
+        columnStyles: {
+          0: { cellWidth: 10, halign: 'center' },
+          1: { cellWidth: 38, fontStyle: 'bold' },
+          2: { cellWidth: 18, halign: 'center' },
+          3: { cellWidth: 'auto' },
+          4: { cellWidth: 32, halign: 'right', fontStyle: 'bold' }
+        },
+        didParseCell: ctx => {
+          if (ctx.section === 'body' && groups.length) {
+            const g = groups[ctx.row.index];
+            if (!g) return;
+            const color = g.type === 'in' ? [4, 120, 87] : [190, 18, 60];
+            if (ctx.column.index === 2 || ctx.column.index === 4) {
+              ctx.cell.styles.textColor = color;
+            }
+          }
+          if (ctx.section === 'foot' && ctx.column.index === 4) {
+            if (ctx.row.index === 0) ctx.cell.styles.textColor = [4, 120, 87];
+            if (ctx.row.index === 1) ctx.cell.styles.textColor = [190, 18, 60];
+            if (ctx.row.index === 2) ctx.cell.styles.textColor = [7, 107, 230];
+          }
+        },
+        didDrawPage: () => {
+          const totalPages = d.internal.getNumberOfPages();
+          const curPage = d.internal.getCurrentPageInfo().pageNumber;
+          d.setFont('helvetica', 'normal');
+          d.setFontSize(8);
+          d.setTextColor(100, 116, 139);
+          d.text(`Keuangan PMR · Halaman ${curPage} dari ${totalPages}`, pageW / 2, d.internal.pageSize.getHeight() - 8, { align: 'center' });
+        }
+      });
+
+      const baseName = r.filePrefix || ('rekap-' + r.project);
+      const filename = (baseName + '-' + todayStamp()).replace(/[^\w-]+/g, '-').toLowerCase() + '.pdf';
       d.save(filename);
-      toast('PDF diunduh');
+      toast('PDF tabel berhasil diunduh');
     }
 
     function exportCsv(r) {
       const qCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const header = ['No', 'Tanggal', 'Jenis', 'Nama / Keperluan', 'Nominal (Rp)', 'Catatan'].map(qCsv).join(',');
-      const rows = r.list.map((t, i) => [
+      const groups = groupByName(r.list);
+      const header = ['No', 'Nama / Keperluan', 'Jenis', 'Jumlah Transaksi', 'Rincian', 'Total (Rp)'].map(qCsv).join(',');
+      const rows = groups.map((g, i) => [
         i + 1,
-        when(t.time),
-        t.type === 'in' ? 'Masuk' : 'Keluar',
-        t.name,
-        t.type === 'in' ? t.amount : -t.amount,
-        t.note || ''
+        g.name,
+        g.type === 'in' ? 'Masuk' : 'Keluar',
+        g.items.length,
+        groupDetailText(g, false),
+        g.type === 'in' ? g.total : -g.total
       ].map(qCsv).join(','));
       const csv = '\uFEFF' + [header, ...rows].join('\r\n');
       const filename = ('rekap-' + r.project + '-' + todayStamp()).replace(/[^\w-]+/g, '-').toLowerCase() + '.csv';
@@ -854,6 +1045,54 @@
       return { items: cleaned, pCount, tCount };
     }
 
+    const CHAT_STOP_WORDS = new Set([
+      'nama', 'atas', 'si', 'pak', 'bu', 'kak', 'bang', 'mas', 'mbak', 'dik', 'dek',
+      'udah', 'sudah', 'sdh', 'udh', 'pernah', 'transaksi', 'tf', 'transfer', 'bayar', 'nabung',
+      'setor', 'kas', 'uang', 'masuk', 'keluar', 'pemasukan', 'pengeluaran', 'beli', 'belanja',
+      'total', 'totalnya', 'totalkan', 'jumlah', 'jumlahnya', 'berapa', 'brp', 'ribu', 'rb', 'k',
+      'rp', 'rupiah', 'nya', 'ini', 'itu', 'dong', 'ya', 'yah', 'kah', 'nih', 'tuh', 'sih',
+      'tolong', 'coba', 'cek', 'liat', 'lihat', 'tampilkan', 'tampilin', 'info', 'cari', 'tentang',
+      'buat', 'dari', 'untuk', 'yang', 'yg', 'di', 'ke', 'pada', 'dan', 'atau', 'aja', 'saja',
+      'minggu', 'bulan', 'hari', 'tahun', 'lalu', 'kemarin', 'sebelum', 'sebelumnya', 'sekarang',
+      'semua', 'seluruh', 'keseluruhan', 'rekap', 'rekapan', 'laporan', 'saldo', 'siapa', 'apa',
+      'kapan', 'ada', 'belum', 'blm', 'kali', 'x', 'berapaan', 'nominal'
+    ]);
+
+    function extractNameQuery(text, projName) {
+      let cleaned = String(text || '').toLowerCase();
+      if (projName) {
+        const pn = projName.toLowerCase();
+        if (pn && cleaned.includes(pn)) cleaned = cleaned.split(pn).join(' ');
+      }
+      cleaned = cleaned.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      const tokens = cleaned.split(' ').filter(w => w && !CHAT_STOP_WORDS.has(w) && !/^\d+$/.test(w));
+      return { rawClean: cleaned, tokens };
+    }
+
+    function formatNameLookup(matchedGroups, projName, periodLabel) {
+      const blocks = matchedGroups.map(g => {
+        const label = g.type === 'in' ? 'Uang masuk' : 'Uang keluar';
+        const sign = g.type === 'in' ? '+' : '−';
+        const detail = g.items
+          .map((t, i) => `  ${i + 1}. ke-${i + 1}: ${rp(t.amount)} (${when(t.time)})${t.note ? ' — ' + t.note : ''}`)
+          .join('\n');
+        return (
+          `${g.name} (${label})\n` +
+          `Total: ${sign}${rp(g.total)} (${g.items.length} kali transaksi)\n` +
+          detail
+        );
+      });
+      const allMatched = matchedGroups.flatMap(g => g.items);
+      const totalIn = sum(allMatched, 'in');
+      const totalOut = sum(allMatched, 'out');
+      const headName = [...new Set(matchedGroups.map(g => g.name))].join(', ');
+      let footer = '';
+      if (matchedGroups.length > 1 && totalIn > 0 && totalOut > 0) {
+        footer = `\n\nRingkasan ${headName}:\nMasuk: ${rp(totalIn)} · Keluar: ${rp(totalOut)}`;
+      }
+      return `Hasil untuk ${headName}\n${projName} · ${periodLabel}\n\n${blocks.join('\n\n')}${footer}`;
+    }
+
     function askLocal(text) {
       chat.push({ role: 'user', content: text });
       if (!pid) {
@@ -862,40 +1101,129 @@
       }
       const lower = text.toLowerCase();
       const found = projects().find(p => lower.includes(p.name.toLowerCase())) || data[pid];
-      const periodMode = /semua|seluruh|total keseluruhan/.test(lower)
-        ? 'all'
-        : /bulan/.test(lower)
-          ? 'month'
-          : 'week';
+      const hasExplicitPeriod = /minggu|bulan|kemarin|lalu|sebelum/.test(lower);
+      const periodMode = hasExplicitPeriod
+        ? (/bulan/.test(lower) ? 'month' : 'week')
+        : (/semua|seluruh|keseluruhan/.test(lower) ? 'all' : 'all');
       const off = (periodMode !== 'all' && /lalu|sebelum|kemarin/.test(lower)) ? -1 : 0;
-      const r = recap(found.id, periodMode, off);
+
+      // 1. Check direct match against existing transaction names (longest match first)
+      const { rawClean, tokens } = extractNameQuery(text, found.name);
+      const allProjTxs = txs(found.id);
+      const uniqueNames = [...new Set(allProjTxs.map(t => normalizeName(t.name)).filter(Boolean))]
+        .sort((a, b) => b.length - a.length);
+
+      let matchedList = null;
+      let matchedLabel = '';
+      const scopedPeriodMode = hasExplicitPeriod ? periodMode : 'all';
+      const scopedRecap = recap(found.id, scopedPeriodMode, off);
+
+      if (scopedRecap) {
+        const paddedQuery = ` ${rawClean} `;
+        const exactNameHits = uniqueNames.filter(n => {
+          if (n.length < 2) return false;
+          return paddedQuery.includes(` ${n} `);
+        });
+
+        if (exactNameHits.length > 0) {
+          const hitSet = new Set(exactNameHits);
+          matchedList = scopedRecap.list.filter(t => hitSet.has(normalizeName(t.name)));
+          matchedLabel = [...new Set(matchedList.map(t => t.name))].join(', ');
+        } else if (tokens.length > 0) {
+          const phrase = tokens.join(' ');
+          matchedList = scopedRecap.list.filter(t => {
+            const nm = normalizeName(t.name);
+            return nm.includes(phrase) || tokens.some(tok => tok.length >= 2 && nm.split(' ').some(part => part.includes(tok)));
+          });
+          matchedLabel = phrase;
+        }
+      }
+
+      if (matchedList !== null) {
+        if (matchedList.length > 0) {
+          const groups = groupByName(matchedList);
+          const msg = formatNameLookup(groups, found.name, scopedRecap.period);
+          const subRec = {
+            title: `Rekap Nama: ${[...new Set(groups.map(g => g.name))].join(', ')} (${found.name})`,
+            filePrefix: `rekap-${[...new Set(groups.map(g => g.name))].join('-')}`,
+            project: found.name,
+            period: scopedRecap.period,
+            start: 0,
+            in: sum(matchedList, 'in'),
+            out: sum(matchedList, 'out'),
+            end: bal(matchedList),
+            hideStartBalance: true,
+            list: matchedList
+          };
+          chat.push({ role: 'assistant', content: msg, copyContent: msg, rec: subRec });
+        } else {
+          chat.push({
+            role: 'assistant',
+            content: `Tidak ditemukan transaksi atas nama "${matchedLabel}" di project ${found.name} (${scopedRecap.period}).`
+          });
+        }
+        return renderChat();
+      }
+
+      // 2. Fallback to standard project-wide recap/filter intents
+      const stdPeriodMode = /semua|seluruh|keseluruhan/.test(lower)
+        ? 'all'
+        : (/bulan/.test(lower) ? 'month' : 'week');
+      const stdOff = (stdPeriodMode !== 'all' && /lalu|sebelum|kemarin/.test(lower)) ? -1 : 0;
+      const r = recap(found.id, stdPeriodMode, stdOff);
       if (!r) return;
 
       if (/siapa|bayar|masuk|pemasukan/.test(lower) && !/rekap/.test(lower)) {
-        const ins = r.list.filter(t => t.type === 'in');
+        const ins = groupByName(r.list.filter(t => t.type === 'in'));
         const msg = ins.length
-          ? `Uang masuk ${r.project} (${r.period})\nTotal: ${rp(r.in)} (${ins.length} transaksi)\n\n` +
-            ins.map((t, i) => `${i + 1}. ${t.name} — +${rp(t.amount)} (${when(t.time)})`).join('\n')
+          ? `Uang masuk ${r.project} (${r.period})\nTotal: ${rp(r.in)} (${ins.length} nama)\n\n` +
+            ins.map((g, i) => {
+              const det = g.items.length > 1 ? ` — ${g.items.length}x transaksi (${g.items.map((t, j) => `ke-${j + 1} ${rp(t.amount)}`).join(', ')})` : ` (${when(g.items[0].time)})`;
+              return `${i + 1}. ${g.name} — +${rp(g.total)}${det}`;
+            }).join('\n')
           : `Belum ada uang masuk pada ${r.project} (${r.period}).`;
-        chat.push({ role: 'assistant', content: msg, rec: r });
+        chat.push({ role: 'assistant', content: msg, copyContent: msg, rec: r });
       } else if (/keluar|pengeluaran|beli|belanja/.test(lower) && !/rekap/.test(lower)) {
-        const outs = r.list.filter(t => t.type === 'out');
+        const outs = groupByName(r.list.filter(t => t.type === 'out'));
         const msg = outs.length
-          ? `Uang keluar ${r.project} (${r.period})\nTotal: ${rp(r.out)} (${outs.length} transaksi)\n\n` +
-            outs.map((t, i) => `${i + 1}. ${t.name} — −${rp(t.amount)} (${when(t.time)})`).join('\n')
+          ? `Uang keluar ${r.project} (${r.period})\nTotal: ${rp(r.out)} (${outs.length} nama)\n\n` +
+            outs.map((g, i) => {
+              const det = g.items.length > 1 ? ` — ${g.items.length}x transaksi (${g.items.map((t, j) => `ke-${j + 1} ${rp(t.amount)}`).join(', ')})` : ` (${when(g.items[0].time)})`;
+              return `${i + 1}. ${g.name} — −${rp(g.total)}${det}`;
+            }).join('\n')
           : `Belum ada uang keluar pada ${r.project} (${r.period}).`;
-        chat.push({ role: 'assistant', content: msg, rec: r });
+        chat.push({ role: 'assistant', content: msg, copyContent: msg, rec: r });
       } else if (/saldo/.test(lower) && !/rekap/.test(lower)) {
         const all = txs(found.id);
-        chat.push({
-          role: 'assistant',
-          content: `Saldo ${r.project} saat ini: ${rp(bal(all))}\nTotal masuk: ${rp(sum(all, 'in'))}\nTotal keluar: ${rp(sum(all, 'out'))}\nJumlah transaksi: ${all.length}`,
-          rec: recap(found.id, 'all', 0)
-        });
+        const msg = `Saldo ${r.project} saat ini: ${rp(bal(all))}\nTotal masuk: ${rp(sum(all, 'in'))}\nTotal keluar: ${rp(sum(all, 'out'))}\nJumlah transaksi: ${all.length}`;
+        chat.push({ role: 'assistant', content: msg, copyContent: msg, rec: recap(found.id, 'all', 0) });
       } else {
         chat.push({ role: 'assistant', content: recapText(r), rec: r });
       }
       renderChat();
+    }
+
+    function groupDetailDialog(g) {
+      const sign = g.type === 'in' ? '+' : '−';
+      const rows = g.items.map((t, i) => (
+        `<button type="button" class="tx" data-tx="${esc(t.id)}">` +
+        `<span style="min-width:0;overflow-wrap:anywhere">` +
+        `<b>Transaksi ke-${i + 1}</b>` +
+        `<small>${when(t.time)}</small>` +
+        `${t.note ? `<small>${esc(t.note)}</small>` : ''}` +
+        `</span>` +
+        `<span class="amt ${g.type === 'in' ? 'in' : 'out'}">${sign}${rp(t.amount)}</span>` +
+        `</button>`
+      )).join('');
+      openDialog(
+        `<h1>${esc(g.name)}</h1>` +
+        `<div class="card" style="margin:10px 0 12px">` +
+        `<small>${g.items.length} kali transaksi (${g.type === 'in' ? 'Uang masuk' : 'Uang keluar'})</small>` +
+        `<b class="${g.type === 'in' ? 'in' : 'out'}" style="font-size:22px">${sign}${rp(g.total)}</b>` +
+        `</div>` +
+        `<h3>Rincian (ketuk untuk ubah)</h3>` +
+        rows
+      );
     }
 
     function openDialog(html) {
@@ -1163,11 +1491,19 @@
       else if (d.p) { pid = d.p; offset = 0; render(); }
       else if (d.f) { filter = d.f; render(); }
       else if (d.m) { mode = d.m; offset = 0; render(); }
+      else if (d.rv) { recapView = d.rv; render(); }
       else if (d.o) { offset += Number(d.o); render(); }
       else if (d.make) { makeProject(d.make); }
+      else if (d.grp) { const g = lastGroups.get(d.grp); if (g) groupDetailDialog(g); }
       else if (d.tx) { txForm(data[d.tx]); }
       else if ('close' in d) { $('#dlg').close(); clearArm(); }
       else if ('shut' in d) { $('#chatdlg').close(); }
+      else if (b.id === 'clearChat') {
+        if (!chat.length) return;
+        chat = [];
+        renderChat();
+        toast('Riwayat chat dibersihkan');
+      }
       else if (b.id === 'add') { txForm(); }
       else if (b.id === 'newp') { projectForm(); }
       else if (b.id === 'ren') { projectForm(data[pid]); }
@@ -1177,7 +1513,7 @@
       else if (b.id === 'csv') { const r = recap(pid, mode, offset); if (r) exportCsv(r); }
       else if (b.id === 'fab') { renderChat(); $('#chatdlg').showModal(); }
       else if (d.ask) { askLocal(d.ask); }
-      else if (d.cc) { const rec = chat[Number(d.cc)]?.rec; if (rec) copyText(recapText(rec)); }
+      else if (d.cc) { const m = chat[Number(d.cc)]; if (m) copyText(m.copyContent || (m.rec ? recapText(m.rec) : m.content)); }
       else if (d.cpdf) { const rec = chat[Number(d.cpdf)]?.rec; if (rec) exportPdf(rec); }
       else if (b.id === 'btnBackup') { backupJson(); }
       else if (b.id === 'btnRestore') { $('#restoreInput').value = ''; $('#restoreInput').click(); }
