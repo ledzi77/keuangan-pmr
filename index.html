@@ -319,17 +319,250 @@
     .divider { height: 1px; background: var(--line); margin: 14px 0; }
     .brand-sub { font-size: 11px; color: var(--mut); font-weight: 600; }
     .muted-link { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .badge-btn {
+      background: transparent;
+      padding: 0;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+    }
+    .badge-btn:hover .badge { border-color: var(--blue); }
+    .switch-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 18px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid color-mix(in srgb, var(--warn) 25%, transparent);
+    }
+    .switch-banner button {
+      background: var(--card);
+      color: var(--tx);
+      padding: 5px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .gate {
+      min-height: 100dvh;
+      max-width: 440px;
+      margin: auto;
+      padding: 28px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .gate-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 24px 20px;
+      border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+      box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.22);
+    }
+    .gate-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0d7cf8, #076be6 60%, #0284fe);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 12px 24px -8px rgba(7, 107, 230, 0.55);
+    }
+    .gate-head { text-align: center; margin-bottom: 18px; }
+    .gate-head h1 { font-size: 22px; margin-bottom: 4px; }
+    .gate-head p { font-size: 13px; color: var(--mut); }
+    .gate-choice {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .gate-choice:hover { border-color: var(--blue); }
+    .gate-choice.primary {
+      background: linear-gradient(135deg, #0d7cf8, #076be6);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 12px 24px -10px rgba(7, 107, 230, 0.55);
+    }
+    .gate-choice.primary small { color: rgba(255, 255, 255, 0.88); }
+    .gate-choice-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gate-choice:not(.primary) .gate-choice-ico {
+      background: var(--soft);
+      color: var(--blue);
+    }
+    .code-box {
+      background: var(--soft);
+      border: 1.5px dashed color-mix(in srgb, var(--blue) 45%, transparent);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .code-box .soft {
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent);
+    }
+    .code-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      user-select: all;
+      overflow-wrap: anywhere;
+    }
+    .code-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 48px; }
+    .pw-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--mut);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pw-eye:active { transform: translateY(-50%) scale(0.95); }
+    .err-msg {
+      background: #fee2e2;
+      color: var(--out);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .err-msg { background: #3f1520; }
+    }
+    .info-box {
+      background: var(--soft);
+      color: var(--blue);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 10px 0;
+      line-height: 1.45;
+    }
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .hist-item:last-child { border-bottom: 0; }
+    .hist-meta { min-width: 0; }
+    .hist-meta b { display: block; font-size: 13px; overflow-wrap: anywhere; }
+    .hist-meta .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .pill-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--soft);
+      color: var(--blue);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .pill-tag.ok { background: var(--ok-bg); color: var(--in); }
+    .pill-tag.warn { background: var(--warn-bg); color: var(--warn); }
+    details.adv {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 10px 12px;
+      background: var(--card);
+    }
+    details.adv summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mut);
+    }
+    .shake { animation: shake 0.3s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .link-btn {
+      background: transparent;
+      color: var(--mut);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+    }
+    .link-btn:hover { color: var(--blue); }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .header-actions #newp { padding: 8px 12px; font-size: 13px; white-space: nowrap; }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <main>
+  <section id="gate" class="gate" hidden></section>
+
+  <main id="appMain" hidden>
     <div class="row between">
-      <div>
+      <div style="min-width:0">
         <h1>Keuangan PMR</h1>
-        <div class="brand-sub" id="syncBadgeWrap"><span class="badge"><span class="dot"></span>Penyimpanan lokal</span></div>
+        <div class="brand-sub" id="syncBadgeWrap"><button type="button" class="badge-btn" id="badgeAccessBtn"><span class="badge"><span class="dot"></span>Penyimpanan lokal</span></button></div>
       </div>
-      <div class="row">
+      <div class="header-actions">
+        <button id="accessBtn" class="icon-btn" aria-label="Kode akses dan sandi" title="Kode &amp; Akses">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="15" r="4"></circle>
+            <path d="M10.85 12.15 19 4"></path>
+            <path d="M18 5l2 2"></path>
+            <path d="M15 8l2 2"></path>
+          </svg>
+        </button>
         <button id="dataBtn" class="icon-btn" aria-label="Data, backup, dan sinkronisasi" title="Data &amp; Sinkronisasi">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
@@ -341,11 +574,12 @@
       </div>
     </div>
 
+    <div id="switchBanner" class="switch-banner" hidden></div>
     <div class="row scroll" id="projects"></div>
     <div id="view">Memuat data…</div>
   </main>
 
-  <nav aria-label="Navigasi utama">
+  <nav id="appNav" aria-label="Navigasi utama" hidden>
     <button data-tab="home" aria-current="true">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 10.5 12 3l9 7.5"></path>
@@ -365,7 +599,7 @@
     </button>
   </nav>
 
-  <button id="fab" aria-label="Buka asisten rekap" title="Asisten Rekap">
+  <button id="fab" aria-label="Buka asisten rekap" title="Asisten Rekap" hidden>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"></path>
       <path d="M8 9h8"></path>
@@ -404,12 +638,29 @@
     'use strict';
 
     const STORAGE_KEY = 'kas';
+    const CACHE_PREFIX = 'kas_cache_';
     const FB_CFG_KEY = 'kas_firebase_cfg';
     const FB_ROOM_KEY = 'kas_firebase_room';
+    const HOME_ROOM_KEY = 'kas_home_room';
+    const ACTIVE_ROOM_KEY = 'kas_active_room';
+    const ROOMS_HIST_KEY = 'kas_rooms_hist';
+    const LOCK_HASH_KEY = 'kas_lock_hash';
+    const LOCK_SALT_KEY = 'kas_lock_salt';
+    const LEGACY_MIGRATED_KEY = 'kas_legacy_migrated';
     const DEFAULT_ROOM = 'pmr-utama';
     const APP_ID = 'keuangan-pmr';
     const BACKUP_VERSION = 1;
     const FB_SDK_VER = '10.12.5';
+    const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCKlH7zgibjYkYpOTgd0HMc8nXBgcAb3VA',
+      authDomain: 'keuangan-pmr.firebaseapp.com',
+      projectId: 'keuangan-pmr',
+      storageBucket: 'keuangan-pmr.firebasestorage.app',
+      messagingSenderId: '232955414796',
+      appId: '1:232955414796:web:089360106f811f026ba129',
+      measurementId: 'G-WL3W1CJCVD'
+    };
 
     const $ = s => document.querySelector(s);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -428,6 +679,135 @@
     const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || DEFAULT_ROOM;
 
+    function randomCode() {
+      const buf = new Uint8Array(6);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      let out = '';
+      for (let i = 0; i < 6; i++) out += CODE_CHARS[buf[i] % CODE_CHARS.length];
+      return `PMR-${out}`;
+    }
+
+    function canonicalRoomCode(raw) {
+      const cleaned = String(raw || '').trim().toUpperCase().replace(/\s+/g, '-').replace(/[^A-Z0-9_-]+/g, '');
+      if (!cleaned) return '';
+      if (/^PMR[A-Z0-9]{6}$/.test(cleaned)) return `PMR-${cleaned.slice(3)}`;
+      return cleaned.slice(0, 48);
+    }
+
+    function randomSalt() {
+      const buf = new Uint8Array(12);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < 12; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashPassword(pass, salt) {
+      const input = `${salt}:${pass}:keuangan-pmr`;
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(input);
+        const digest = await window.crypto.subtle.digest('SHA-256', enc);
+        return 'v1:' + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback for non-secure contexts
+      let h1 = 0xdeadbeef ^ input.length, h2 = 0x41c6ce57 ^ input.length;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'fb:' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    const hasLocalLock = () => Boolean(localStorage.getItem(LOCK_HASH_KEY) && localStorage.getItem(LOCK_SALT_KEY));
+
+    async function setLocalLock(pass) {
+      const salt = randomSalt();
+      const hash = await hashPassword(String(pass), salt);
+      localStorage.setItem(LOCK_SALT_KEY, salt);
+      localStorage.setItem(LOCK_HASH_KEY, hash);
+    }
+
+    async function verifyLocalLock(pass) {
+      const salt = localStorage.getItem(LOCK_SALT_KEY) || '';
+      const stored = localStorage.getItem(LOCK_HASH_KEY) || '';
+      if (!salt || !stored) return false;
+      const candidate = await hashPassword(String(pass), salt);
+      return candidate === stored;
+    }
+
+    const getHomeRoom = () => localStorage.getItem(HOME_ROOM_KEY) || '';
+    const getActiveRoom = () => localStorage.getItem(ACTIVE_ROOM_KEY) || '';
+    const setHomeRoom = code => code ? localStorage.setItem(HOME_ROOM_KEY, code) : localStorage.removeItem(HOME_ROOM_KEY);
+    const setActiveRoom = code => code ? localStorage.setItem(ACTIVE_ROOM_KEY, code) : localStorage.removeItem(ACTIVE_ROOM_KEY);
+
+    function readRoomsHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ROOMS_HIST_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(r => r && r.code) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function upsertRoomHistory(code, label, isOwner = false) {
+      const list = readRoomsHistory();
+      const idx = list.findIndex(r => r.code === code);
+      const prev = idx >= 0 ? list[idx] : {};
+      const entry = {
+        code,
+        label: String(label || prev.label || (isOwner ? 'Akun Saya' : 'Akun Teman')).trim().slice(0, 40),
+        isOwner: Boolean(isOwner || prev.isOwner || code === getHomeRoom()),
+        lastUsed: Date.now()
+      };
+      if (idx >= 0) list.splice(idx, 1);
+      list.unshift(entry);
+      localStorage.setItem(ROOMS_HIST_KEY, JSON.stringify(list.slice(0, 20)));
+      return entry;
+    }
+
+    function removeRoomHistory(code) {
+      const list = readRoomsHistory().filter(r => r.code !== code);
+      localStorage.setItem(ROOMS_HIST_KEY, JSON.stringify(list));
+    }
+
+    function getRoomLabel(code) {
+      const entry = readRoomsHistory().find(r => r.code === code);
+      if (entry?.label) return entry.label;
+      return code === getHomeRoom() ? 'Akun Saya' : code;
+    }
+
+    function getActiveFirebaseConfig() {
+      const saved = localStorage.getItem(FB_CFG_KEY);
+      if (saved) {
+        try {
+          const parsed = parseFirebaseConfig(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch {}
+      }
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    const isUsingCustomFirebase = () => Boolean(localStorage.getItem(FB_CFG_KEY));
+
+    function shareUrl() {
+      return location.href.startsWith('http')
+        ? location.origin + location.pathname
+        : 'https://ledzi77.github.io/keuangan-pmr/';
+    }
+
+    function shareCodeText(code) {
+      return `Yuk akses Keuangan PMR (${getRoomLabel(code)}) lewat link:\n${shareUrl()}\n\nKode Akses: ${code}`;
+    }
+
     let data = {};
     let tab = 'home';
     let pid = null;
@@ -440,6 +820,11 @@
     let chat = [];
     let col = null;
     let db = null;
+    let fbApp = null;
+    let fbAuth = null;
+    let fbInitKey = '';
+    let activeRoom = '';
+    let connectSeq = 0;
     let unsubscribe = null;
     let syncState = 'local'; // 'local' | 'connecting' | 'online' | 'error'
     let syncError = '';
@@ -447,6 +832,11 @@
     let armed = null;
     let armedTimer = null;
     let pendingRestore = null;
+    let isUnlocked = false;
+    let gateMode = 'welcome'; // 'welcome' | 'create' | 'join' | 'lock'
+    let draftNewCode = '';
+    let gateError = '';
+    let gateBusy = false;
 
     const projects = (includeArch = false) => Object.values(data)
       .filter(d => d && d.kind === 'p' && (includeArch || !d.arch))
@@ -466,7 +856,7 @@
       el.textContent = msg;
       el.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
     }
 
     function clearArm() {
@@ -492,32 +882,74 @@
       return false;
     }
 
-    function readLocal() {
+    function readLegacyLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === 'object' ? parsed : {};
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+        const cleaned = {};
+        for (const [k, v] of Object.entries(parsed)) {
+          const cand = v && typeof v === 'object' ? { ...v, id: v.id || k } : null;
+          if (isValidItem(cand)) cleaned[cand.id] = normalizeItem(cand);
+        }
+        return cleaned;
       } catch {
         return {};
       }
     }
 
-    function persistLocal(nextData = data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
+    function readRoomCache(code) {
+      if (!code) return readLegacyLocal();
+      try {
+        const raw = localStorage.getItem(CACHE_PREFIX + code);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return {};
+    }
+
+    function persistLocal(nextData = data, roomCode = activeRoom) {
+      const serialized = JSON.stringify(nextData);
+      if (roomCode) {
+        localStorage.setItem(CACHE_PREFIX + roomCode, serialized);
+      } else {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      }
     }
 
     function updateSyncBadge() {
       const wrap = $('#syncBadgeWrap');
       if (!wrap) return;
+      const code = activeRoom || getActiveRoom();
+      const shortLabel = code ? ` · ${esc(code)}` : '';
+      let cls = '';
+      let text = 'Penyimpanan lokal';
       if (syncState === 'online') {
-        const room = slug(localStorage.getItem(FB_ROOM_KEY) || DEFAULT_ROOM);
-        wrap.innerHTML = `<span class="badge online"><span class="dot"></span>Cloud tersinkron · ${esc(room)}</span>`;
+        cls = 'online';
+        text = `Cloud tersinkron${shortLabel}`;
       } else if (syncState === 'connecting') {
-        wrap.innerHTML = `<span class="badge warn"><span class="dot"></span>Menghubungkan ke cloud…</span>`;
+        cls = 'warn';
+        text = `Menghubungkan…${shortLabel}`;
       } else if (syncState === 'error') {
-        wrap.innerHTML = `<span class="badge warn"><span class="dot"></span>Cloud bermasalah · mode lokal</span>`;
+        cls = 'warn';
+        text = `Cloud bermasalah · lokal${shortLabel}`;
+      } else if (code) {
+        text = `Offline${shortLabel}`;
+      }
+      wrap.innerHTML = `<button type="button" class="badge-btn" id="badgeAccessBtn" title="Lihat & kelola kode akses"><span class="badge ${cls}"><span class="dot"></span>${text}</span></button>`;
+
+      const banner = $('#switchBanner');
+      if (!banner) return;
+      const home = getHomeRoom();
+      if (isUnlocked && code && home && code !== home) {
+        banner.hidden = false;
+        banner.innerHTML =
+          `<span style="min-width:0;overflow-wrap:anywhere">Mengakses: <b>${esc(getRoomLabel(code))}</b> (${esc(code)})</span>` +
+          `<button type="button" id="bannerBackHome">Kembali</button>`;
       } else {
-        wrap.innerHTML = `<span class="badge"><span class="dot"></span>Penyimpanan lokal</span>`;
+        banner.hidden = true;
       }
     }
 
@@ -536,7 +968,7 @@
         return true;
       } catch (e) {
         console.error('save error:', e);
-        toast('Gagal menyimpan. Periksa koneksi atau penyimpanan.');
+        toast('Gagal menyimpan. Periksa koneksi atau aturan Firestore.');
         return false;
       }
     }
@@ -724,6 +1156,7 @@
     }
 
     function render() {
+      if (!isUnlocked) return;
       updateSyncBadge();
       const ps = projects();
       if (!ps.some(p => p.id === pid)) pid = ps[0]?.id || null;
@@ -1285,22 +1718,330 @@
       );
     }
 
+    const eyeOpenSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const eyeOffSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M10.58 10.58A3 3 0 0 0 13.42 13.42"></path><path d="M9.88 4.24A10.94 10.94 0 0 1 12 4c6.5 0 10 8 10 8a17.27 17.27 0 0 1-2.16 3.19"></path><path d="M6.61 6.61A16.82 16.82 0 0 0 2 12s3.5 8 10 8a10.9 10.9 0 0 0 5.39-1.61"></path></svg>`;
+
+    function pwFieldHtml(id, placeholder, autocomplete = 'new-password', attrs = '') {
+      return (
+        `<div class="pw-wrap">` +
+        `<input id="${esc(id)}" type="password" placeholder="${esc(placeholder)}" autocomplete="${esc(autocomplete)}" minlength="4" required ${attrs}>` +
+        `<button type="button" class="pw-eye" data-toggle-pw="${esc(id)}" aria-label="Tampilkan atau sembunyikan sandi">${eyeOpenSvg}</button>` +
+        `</div>`
+      );
+    }
+
+    function gateLogoHtml() {
+      return (
+        `<div class="gate-logo" aria-hidden="true">` +
+        `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">` +
+        `<path d="M12 5v14M5 12h14"></path>` +
+        `</svg>` +
+        `</div>`
+      );
+    }
+
+    function syncVisibility() {
+      const gate = $('#gate');
+      const main = $('#appMain');
+      const nav = $('#appNav');
+      const fab = $('#fab');
+      if (isUnlocked) {
+        gate.hidden = true;
+        main.hidden = false;
+        nav.hidden = false;
+        fab.hidden = false;
+      } else {
+        if ($('#dlg')?.open) $('#dlg').close();
+        if ($('#chatdlg')?.open) $('#chatdlg').close();
+        gate.hidden = false;
+        main.hidden = true;
+        nav.hidden = true;
+        fab.hidden = true;
+        renderGate();
+      }
+    }
+
+    function renderGate() {
+      const gate = $('#gate');
+      if (!gate) return;
+      const errHtml = gateError ? `<div class="err-msg" role="alert">${esc(gateError)}</div>` : '';
+
+      if (gateMode === 'welcome') {
+        const legacyItems = readLegacyLocal();
+        const legacyP = Object.values(legacyItems).filter(d => d.kind === 'p' && !d.arch).length;
+        const legacyT = Object.values(legacyItems).filter(d => d.kind === 't' && !d.del).length;
+        const legacyInfo = (legacyP || legacyT) && !localStorage.getItem(LEGACY_MIGRATED_KEY)
+          ? `<div class="info-box">Ditemukan data lokal lama (${legacyP} project · ${legacyT} transaksi). Jika memilih <b>Buat Kode Baru</b>, data ini akan otomatis dipindahkan ke cloud.</div>`
+          : '';
+        gate.innerHTML = (
+          `<div class="gate-card">` +
+          `<div class="gate-head">${gateLogoHtml()}<h1>Keuangan PMR</h1><p>Simpan &amp; bagikan catatan kas antar HP dengan kode akses.</p></div>` +
+          legacyInfo +
+          `<button type="button" class="gate-choice primary" data-gate="create">` +
+          `<span class="gate-choice-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>` +
+          `<span><b>Buat Kode Baru</b><small>Untuk perangkat pertama / buat akun kas baru</small></span>` +
+          `</button>` +
+          `<button type="button" class="gate-choice" data-gate="join">` +
+          `<span class="gate-choice-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M10.85 12.15 19 4"></path><path d="M18 5l2 2"></path></svg></span>` +
+          `<span><b>Masukkan Kode Akses</b><small>Sudah punya kode dari HP lain? Langsung masuk</small></span>` +
+          `</button>` +
+          errHtml +
+          `</div>`
+        );
+        return;
+      }
+
+      if (gateMode === 'create') {
+        if (!draftNewCode) draftNewCode = randomCode();
+        const legacyItems = readLegacyLocal();
+        const legacyCount = Object.keys(legacyItems).length;
+        const legacyP = Object.values(legacyItems).filter(d => d.kind === 'p' && !d.arch).length;
+        const legacyT = Object.values(legacyItems).filter(d => d.kind === 't' && !d.del).length;
+        const showMigrate = legacyCount > 0 && !localStorage.getItem(LEGACY_MIGRATED_KEY);
+        const needLock = !hasLocalLock();
+        gate.innerHTML = (
+          `<div class="gate-card">` +
+          `<div class="gate-head">${gateLogoHtml()}<h1>Buat Kode Baru</h1><p>Kode ini dipakai untuk berbagi akses ke HP lain.</p></div>` +
+          `<div class="code-box">` +
+          `<small style="margin-bottom:4px">Kode Akses Kamu</small>` +
+          `<div class="code-val" id="draftCodeVal">${esc(draftNewCode)}</div>` +
+          `<div class="row" style="justify-content:center;margin-top:10px">` +
+          `<button type="button" class="soft" id="regenCodeBtn">Acak ulang</button>` +
+          `<button type="button" id="copyDraftBtn">Salin kode</button>` +
+          `</div>` +
+          `</div>` +
+          (showMigrate ? `<div class="info-box">Data lokal lama (${legacyP} project · ${legacyT} transaksi) akan otomatis diunggah ke kode ini.</div>` : '') +
+          `<form id="gateCreateForm">` +
+          `<label for="gcLabel">Nama / label akun (opsional)</label>` +
+          `<input id="gcLabel" maxlength="40" placeholder="Mis. Kas PMR Utama" autocomplete="off">` +
+          (needLock
+            ? `<label for="gcPass">Buat sandi kunci web di HP ini (min. 4 karakter)</label>` +
+              pwFieldHtml('gcPass', 'Masukkan sandi baru', 'new-password') +
+              `<label for="gcPass2">Ulangi sandi</label>` +
+              pwFieldHtml('gcPass2', 'Ulangi sandi baru', 'new-password') +
+              `<p class="hint" style="margin-top:6px">Sandi ini hanya mengunci web di HP ini setiap kali dibuka.</p>`
+            : '') +
+          errHtml +
+          `<button class="pri btn-block" style="margin-top:14px" ${gateBusy ? 'disabled' : ''}>${gateBusy ? 'Membuat akun…' : 'Buat &amp; Masuk'}</button>` +
+          `</form>` +
+          `<div style="text-align:center;margin-top:10px"><button type="button" class="link-btn" data-gate="welcome" ${gateBusy ? 'disabled' : ''}>← Kembali</button></div>` +
+          `</div>`
+        );
+        return;
+      }
+
+      if (gateMode === 'join') {
+        const needLock = !hasLocalLock();
+        gate.innerHTML = (
+          `<div class="gate-card">` +
+          `<div class="gate-head">${gateLogoHtml()}<h1>Masukkan Kode Akses</h1><p>Masukkan kode dari HP pertama untuk ikut mengakses &amp; mencatat transaksi.</p></div>` +
+          `<form id="gateJoinForm">` +
+          `<label for="gjCode">Kode akses</label>` +
+          `<input id="gjCode" class="code-input" placeholder="PMR-XXXXXX" required autocomplete="off" autocapitalize="characters">` +
+          (needLock
+            ? `<label for="gjPass">Buat sandi kunci web di HP ini (min. 4 karakter)</label>` +
+              pwFieldHtml('gjPass', 'Masukkan sandi baru', 'new-password') +
+              `<label for="gjPass2">Ulangi sandi</label>` +
+              pwFieldHtml('gjPass2', 'Ulangi sandi baru', 'new-password') +
+              `<p class="hint" style="margin-top:6px">Sandi ini hanya untuk mengunci web di HP ini setiap kali dibuka.</p>`
+            : '') +
+          errHtml +
+          `<button class="pri btn-block" style="margin-top:14px" ${gateBusy ? 'disabled' : ''}>${gateBusy ? 'Memeriksa kode…' : 'Masuk ke Akun'}</button>` +
+          `</form>` +
+          `<div style="text-align:center;margin-top:10px"><button type="button" class="link-btn" data-gate="welcome" ${gateBusy ? 'disabled' : ''}>← Kembali</button></div>` +
+          `</div>`
+        );
+        return;
+      }
+
+      if (gateMode === 'setlock') {
+        const cur = getActiveRoom();
+        gate.innerHTML = (
+          `<div class="gate-card">` +
+          `<div class="gate-head">${gateLogoHtml()}<h1>Atur Sandi Web</h1><p>Buat sandi lokal untuk mengunci aplikasi di HP ini${cur ? ` (${esc(cur)})` : ''}.</p></div>` +
+          `<form id="gateSetLockForm">` +
+          `<label for="slPass">Sandi baru (min. 4 karakter)</label>` +
+          pwFieldHtml('slPass', 'Masukkan sandi baru', 'new-password') +
+          `<label for="slPass2">Ulangi sandi</label>` +
+          pwFieldHtml('slPass2', 'Ulangi sandi baru', 'new-password') +
+          errHtml +
+          `<button class="pri btn-block" style="margin-top:14px" ${gateBusy ? 'disabled' : ''}>Simpan &amp; Buka Web</button>` +
+          `</form>` +
+          `</div>`
+        );
+        return;
+      }
+
+      // Default: 'lock'
+      const cur = getActiveRoom();
+      const label = cur ? getRoomLabel(cur) : 'Keuangan PMR';
+      const masked = cur ? (cur.length > 6 ? cur.slice(0, 4) + '•••' + cur.slice(-2) : cur) : '';
+      gate.innerHTML = (
+        `<div class="gate-card" id="lockCard">` +
+        `<div class="gate-head">${gateLogoHtml()}<h1>Keuangan PMR</h1><p>Web terkunci · ${esc(label)}${masked ? ` (${esc(masked)})` : ''}</p></div>` +
+        `<form id="gateLockForm">` +
+        `<label for="lkPass">Masukkan sandi</label>` +
+        pwFieldHtml('lkPass', 'Sandi HP ini', 'current-password', 'autofocus') +
+        errHtml +
+        `<button class="pri btn-block" style="margin-top:14px" ${gateBusy ? 'disabled' : ''}>Masuk</button>` +
+        `</form>` +
+        `<div style="text-align:center;margin-top:12px"><button type="button" class="link-btn" id="forgotLockBtn">Lupa sandi?</button></div>` +
+        `</div>`
+      );
+    }
+
+    function lockApp() {
+      isUnlocked = false;
+      gateMode = 'lock';
+      gateError = '';
+      syncVisibility();
+    }
+
+    function forgotLockDialog() {
+      openDialog(
+        `<h1>Lupa Sandi?</h1>` +
+        `<div class="card" style="margin-top:10px">` +
+        `<p class="hint">Sandi hanya disimpan secara lokal di HP ini sehingga tidak bisa dikirim lewat email. Jika lupa, kamu bisa mereset kunci di HP ini lalu masuk kembali menggunakan <b>Kode Akses</b>.</p>` +
+        `<p class="hint" style="margin-top:8px"><b>Tenang:</b> data yang sudah tersinkron di cloud <b>tidak akan terhapus</b>.</p>` +
+        `</div>` +
+        `<button type="button" id="confirmResetLock" class="danger btn-block" style="margin-top:10px">Reset kunci HP ini</button>`
+      );
+    }
+
+    function accessDialog() {
+      const cur = activeRoom || getActiveRoom();
+      const home = getHomeRoom();
+      const isHome = Boolean(home && cur === home);
+      const curLabel = cur ? getRoomLabel(cur) : 'Belum ada kode';
+      const hist = readRoomsHistory();
+
+      let syncTxt = 'Offline / lokal';
+      let syncCls = '';
+      if (syncState === 'online') { syncTxt = 'Cloud tersinkron'; syncCls = 'online'; }
+      else if (syncState === 'connecting') { syncTxt = 'Menghubungkan…'; syncCls = 'warn'; }
+      else if (syncState === 'error') { syncTxt = 'Gagal sinkron'; syncCls = 'warn'; }
+
+      const histHtml = hist.length
+        ? hist.map(r => {
+          const activeTag = r.code === cur ? '<span class="pill-tag ok">Aktif</span>' : '';
+          const ownerTag = (r.code === home || r.isOwner) ? '<span class="pill-tag">Milik saya</span>' : '';
+          const canSwitch = r.code !== cur;
+          const canRemove = r.code !== cur && r.code !== home;
+          return (
+            `<div class="hist-item">` +
+            `<div class="hist-meta"><b>${esc(r.label)}${ownerTag}${activeTag}</b><span class="mono">${esc(r.code)}</span></div>` +
+            `<div class="row">` +
+            (canSwitch ? `<button type="button" class="soft" data-switch-code="${esc(r.code)}">Buka</button>` : '') +
+            (canRemove ? `<button type="button" class="danger" style="padding:6px 10px;font-size:12px" data-rm-code="${esc(r.code)}">Hapus</button>` : '') +
+            `</div></div>`
+          );
+        }).join('')
+        : '<p class="hint">Belum ada riwayat kode tersimpan.</p>';
+
+      openDialog(
+        `<h1>Kode &amp; Akses</h1>` +
+        `<div class="card" style="margin-top:10px">` +
+        `<div class="row between" style="margin-bottom:6px">` +
+        `<span class="badge ${syncCls}"><span class="dot"></span>${esc(syncTxt)}</span>` +
+        `<span class="pill-tag ${isHome ? '' : 'warn'}">${isHome ? 'Akun Saya' : 'Terhubung'}</span>` +
+        `</div>` +
+        `<div class="row between" style="margin-top:6px">` +
+        `<b style="font-size:15px">${esc(curLabel)}</b>` +
+        `<button type="button" class="link-btn" id="editRoomLabelBtn">Ubah nama</button>` +
+        `</div>` +
+        `<div class="code-box">` +
+        `<small style="margin-bottom:2px">Bagikan kode ini ke HP lain</small>` +
+        `<div class="code-val">${esc(cur || '-')}</div>` +
+        `<div class="row" style="justify-content:center;margin-top:10px">` +
+        `<button type="button" class="pri" id="copyCurCode">Salin kode</button>` +
+        `<button type="button" class="soft" id="shareCurCode">Bagikan</button>` +
+        `</div></div>` +
+        ((!isHome && home) ? `<button type="button" class="pri btn-block" data-switch-code="${esc(home)}">Kembali ke Data Saya (${esc(home)})</button>` : '') +
+        `</div>` +
+        `<h3>Masuk ke Kode Akses Lain</h3>` +
+        `<div class="card">` +
+        `<p class="hint" style="margin-bottom:8px">Masukkan kode dari HP lain untuk ikut melihat, menambah, mengubah, dan menghapus transaksi secara real-time.</p>` +
+        `<form id="joinRoomForm" class="row">` +
+        `<input id="joinCodeInput" class="code-input" placeholder="PMR-XXXXXX" required autocomplete="off" autocapitalize="characters">` +
+        `<button class="pri" style="white-space:nowrap">Masuk</button>` +
+        `</form>` +
+        `</div>` +
+        `<h3>Riwayat Kode (${hist.length})</h3>` +
+        `<div class="card">${histHtml}` +
+        `<div class="divider"></div>` +
+        `<button type="button" class="soft btn-block" id="createAnotherCode">+ Buat Kode Baru</button>` +
+        `</div>` +
+        `<h3>Sandi Kunci Web (HP Ini)</h3>` +
+        `<div class="card">` +
+        `<p class="hint" style="margin-bottom:10px">Sandi diminta setiap kali web dibuka di HP ini.</p>` +
+        `<div class="row wrap">` +
+        `<button type="button" class="soft" id="openChangePass" style="flex:1">Ubah sandi</button>` +
+        `<button type="button" class="danger" id="lockNowBtn">Kunci sekarang</button>` +
+        `</div></div>`
+      );
+    }
+
+    function changePassDialog() {
+      openDialog(
+        `<h1>Ubah Sandi</h1>` +
+        `<form id="changePassForm" style="margin-top:8px">` +
+        `<label for="cpOld">Sandi saat ini</label>` +
+        pwFieldHtml('cpOld', 'Masukkan sandi lama', 'current-password') +
+        `<label for="cpNew">Sandi baru (min. 4 karakter)</label>` +
+        pwFieldHtml('cpNew', 'Masukkan sandi baru', 'new-password') +
+        `<label for="cpNew2">Ulangi sandi baru</label>` +
+        pwFieldHtml('cpNew2', 'Ulangi sandi baru', 'new-password') +
+        `<button class="pri btn-block" style="margin-top:14px">Simpan sandi baru</button>` +
+        `</form>`
+      );
+    }
+
+    function editRoomLabelDialog() {
+      const cur = activeRoom || getActiveRoom();
+      openDialog(
+        `<h1>Ubah Nama Akun</h1>` +
+        `<form id="roomLabelForm" style="margin-top:8px">` +
+        `<label for="rlName">Nama tampilan untuk ${esc(cur)}</label>` +
+        `<input id="rlName" maxlength="40" required value="${esc(getRoomLabel(cur))}">` +
+        `<button class="pri btn-block" style="margin-top:14px">Simpan</button>` +
+        `</form>`
+      );
+    }
+
+    function createAnotherDialog() {
+      draftNewCode = randomCode();
+      openDialog(
+        `<h1>Buat Kode Baru</h1>` +
+        `<div class="code-box">` +
+        `<small style="margin-bottom:2px">Kode Baru Otomatis</small>` +
+        `<div class="code-val" id="draftCodeVal">${esc(draftNewCode)}</div>` +
+        `<button type="button" class="soft" id="regenCodeBtn" style="margin-top:10px">Acak ulang</button>` +
+        `</div>` +
+        `<form id="createAnotherForm">` +
+        `<label for="caLabel">Nama / label akun</label>` +
+        `<input id="caLabel" maxlength="40" placeholder="Mis. Kas Event PMR" autocomplete="off">` +
+        `<button class="pri btn-block" style="margin-top:14px">Buat &amp; Buka</button>` +
+        `</form>`
+      );
+    }
+
     function dataDialog() {
       const activeP = projects(false).length;
       const archived = projects(true).filter(p => p.arch);
       const activeT = allActiveTxs().length;
       const savedCfg = localStorage.getItem(FB_CFG_KEY) || '';
-      const savedRoom = localStorage.getItem(FB_ROOM_KEY) || DEFAULT_ROOM;
-      let statusLabel = 'Penyimpanan lokal (perangkat ini saja)';
+      const curRoom = activeRoom || getActiveRoom() || DEFAULT_ROOM;
+      const activeCfg = getActiveFirebaseConfig();
+      let statusLabel = 'Offline / penyimpanan lokal';
       let badgeCls = '';
       if (syncState === 'online') {
-        statusLabel = `Terhubung ke Cloud Firebase (ruang: ${slug(savedRoom)})`;
+        statusLabel = `Terhubung ke Cloud (${curRoom})`;
         badgeCls = 'online';
       } else if (syncState === 'connecting') {
         statusLabel = 'Sedang menghubungkan ke Firebase…';
         badgeCls = 'warn';
       } else if (syncState === 'error') {
-        statusLabel = `Gagal terhubung: ${syncError || 'Periksa konfigurasi'} (menggunakan lokal)`;
+        statusLabel = `Cloud bermasalah: ${syncError || 'Periksa koneksi / rules'}`;
         badgeCls = 'warn';
       }
 
@@ -1313,47 +2054,56 @@
         `</div>` +
         `<h3>Backup &amp; Restore JSON</h3>` +
         `<div class="card">` +
-        `<p class="hint" style="margin-bottom:10px">Simpan cadangan seluruh project &amp; transaksi ke file JSON, atau pulihkan dari backup sebelumnya.</p>` +
+        `<p class="hint" style="margin-bottom:10px">Simpan cadangan seluruh project &amp; transaksi akun aktif ke file JSON, atau pulihkan dari backup sebelumnya.</p>` +
         `<div class="row wrap">` +
         `<button type="button" class="pri" id="btnBackup" style="flex:1;white-space:nowrap">Backup JSON</button>` +
         `<button type="button" class="soft" id="btnRestore" style="flex:1;white-space:nowrap">Restore JSON</button>` +
         `</div>` +
         `</div>` +
-        `<h3>Sinkronisasi Cloud (Firebase Firestore)</h3>` +
+        `<h3>Sinkronisasi Cloud</h3>` +
         `<div class="card">` +
-        `<p class="hint" style="margin-bottom:8px">Opsional: hubungkan ke project Firebase Anda sendiri agar data tersinkron real-time antar HP bendahara. Konfigurasi disimpan aman di browser ini saja.</p>` +
-        `<form id="fbf">` +
-        `<label for="fbRoom">Kode ruang organisasi</label>` +
-        `<input id="fbRoom" placeholder="pmr-utama" value="${esc(savedRoom)}">` +
-        `<label for="fbCfg">Konfigurasi Firebase (JSON / snippet JS)</label>` +
+        `<p class="hint" style="margin-bottom:8px">Terhubung otomatis ke project Firebase <b>${esc(activeCfg.projectId)}</b>${isUsingCustomFirebase() ? ' (kustom)' : ' (bawaan)'}.</p>` +
+        `<div class="row wrap">` +
+        `<button type="button" class="soft" id="fbReconnect" style="flex:1">Hubungkan ulang</button>` +
+        `<button type="button" class="soft" id="fbPushLocal" style="flex:1" ${syncState !== 'online' ? 'disabled' : ''}>Unggah data</button>` +
+        `</div>` +
+        `</div>` +
+        `<details class="adv">` +
+        `<summary>Pengaturan Firebase Lanjutan (opsional)</summary>` +
+        `<form id="fbf" style="margin-top:8px">` +
+        `<p class="hint" style="margin-bottom:6px">Hanya ubah jika kamu ingin memakai project Firebase lain.</p>` +
+        `<label for="fbRoom">Kode akses / ruang</label>` +
+        `<input id="fbRoom" class="code-input" placeholder="PMR-XXXXXX" value="${esc(curRoom)}">` +
+        `<label for="fbCfg">Konfigurasi Firebase kustom (JSON / snippet JS)</label>` +
         `<textarea id="fbCfg" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${esc(savedCfg)}</textarea>` +
         `<div class="row wrap" style="margin-top:10px">` +
-        `<button class="pri" style="flex:1">${syncState === 'online' ? 'Simpan &amp; Hubungkan Ulang' : 'Hubungkan Cloud'}</button>` +
-        `${savedCfg ? '<button type="button" id="fbDisconnect" class="danger">Putuskan</button>' : ''}` +
+        `<button class="pri" style="flex:1">Pakai Kustom</button>` +
+        `${savedCfg ? '<button type="button" id="fbResetDefault" class="danger">Pakai Bawaan</button>' : ''}` +
         `</div>` +
-        `${syncState === 'online' ? '<button type="button" id="fbPushLocal" class="soft btn-block" style="margin-top:8px">Unggah data saat ini ke Cloud</button>' : ''}` +
         `</form>` +
-        `</div>` +
+        `</details>` +
         (archived.length ? (
           `<h3>Project Diarsipkan (${archived.length})</h3><div class="card">` +
           archived.map(p => `<div class="arch-item"><span><b>${esc(p.name)}</b></span><button type="button" class="soft" data-unarch="${esc(p.id)}">Pulihkan</button></div>`).join('') +
           `</div>`
         ) : '') +
         `<h3>Zona Bahaya</h3>` +
-        `<button type="button" id="wipeLocal" class="danger btn-block">Hapus semua data lokal</button>`
+        `<div class="card">` +
+        `<button type="button" id="resetDeviceBtn" class="danger btn-block" style="margin-bottom:8px">Reset sandi &amp; keluar dari HP ini</button>` +
+        `<p class="hint">Tidak menghapus data di cloud. Kamu tetap bisa masuk lagi dengan Kode Akses.</p>` +
+        `</div>` +
+        `<button type="button" id="wipeLocal" class="danger btn-block">Hapus cache lokal akun ini</button>`
       );
     }
 
     function parseFirebaseConfig(input) {
       const trimmed = String(input || '').trim();
       if (!trimmed) throw new Error('Tempel konfigurasi Firebase terlebih dahulu.');
-      // First try plain JSON directly.
       try {
         const obj = JSON.parse(trimmed);
         if (obj && obj.apiKey && obj.projectId) return obj;
       } catch {}
 
-      // Safely extract object body from a JS snippet like `const firebaseConfig = { ... };`
       const start = trimmed.indexOf('{');
       const end = trimmed.lastIndexOf('}');
       if (start === -1 || end <= start) throw new Error('Format konfigurasi tidak valid.');
@@ -1374,6 +2124,29 @@
       return obj;
     }
 
+    function friendlyFbError(err) {
+      const code = String(err?.code || '');
+      const msg = String(err?.message || '');
+      if (
+        code === 'auth/operation-not-allowed' ||
+        code === 'auth/admin-restricted-operation' ||
+        msg.includes('admin-restricted-operation') ||
+        msg.includes('operation-not-allowed')
+      ) {
+        return 'Anonymous Authentication belum diaktifkan di Firebase Console (Security → Authentication → Sign-in method → Anonymous → Enable → Save).';
+      }
+      if (code === 'auth/configuration-not-found') {
+        return 'Firebase Authentication belum dimulai. Buka Security → Authentication → Get started, lalu aktifkan Anonymous.';
+      }
+      if (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) {
+        return 'Akses Firestore ditolak. Pastikan Rules di Firebase Console sudah dipasang dan di-Publish.';
+      }
+      if (code === 'unavailable' || /network|offline/i.test(msg)) {
+        return 'Tidak bisa terhubung ke Firebase. Periksa koneksi internet.';
+      }
+      return msg || 'Gagal terhubung ke Firebase.';
+    }
+
     function loadScriptOnce(src) {
       return new Promise((resolve, reject) => {
         if (document.querySelector(`script[src="${src}"]`)) return resolve();
@@ -1386,34 +2159,66 @@
       });
     }
 
-    async function connectFirebase(rawCfg, rawRoom, options = { pushLocalIfEmpty: false }) {
-      const cfg = parseFirebaseConfig(rawCfg);
-      const room = slug(rawRoom || DEFAULT_ROOM);
+    async function ensureFirebase() {
+      const cfg = getActiveFirebaseConfig();
+      const key = `${cfg.projectId}:${cfg.appId}:${cfg.apiKey}`;
+      await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-app-compat.js`);
+      await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-auth-compat.js`);
+      await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-firestore-compat.js`);
+
+      if (!fbApp || fbInitKey !== key) {
+        const appName = APP_ID + '-shared';
+        const existing = window.firebase.apps.find(a => a.name === appName);
+        if (existing) await existing.delete();
+        fbApp = window.firebase.initializeApp(cfg, appName);
+        fbAuth = fbApp.auth();
+        db = fbApp.firestore();
+        fbInitKey = key;
+      }
+
+      if (!fbAuth.currentUser) {
+        await fbAuth.signInAnonymously();
+      }
+      return { db, auth: fbAuth };
+    }
+
+    async function connectRoom(rawRoom, options = {}) {
+      const room = canonicalRoomCode(rawRoom) || rawRoom;
+      if (!room) throw new Error('Kode akses tidak boleh kosong.');
+      const seq = ++connectSeq;
+
       if (unsubscribe) {
         unsubscribe();
         unsubscribe = null;
       }
+
+      activeRoom = room;
+      setActiveRoom(room);
+      localStorage.setItem(FB_ROOM_KEY, room);
+      data = readRoomCache(room);
+      pid = null;
+      offset = 0;
+      q = '';
       syncState = 'connecting';
       syncError = '';
-      render();
+      if (isUnlocked) render();
 
       try {
-        await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-app-compat.js`);
-        await loadScriptOnce(`https://www.gstatic.com/firebasejs/${FB_SDK_VER}/firebase-firestore-compat.js`);
+        await ensureFirebase();
+        if (seq !== connectSeq) return false;
 
-        const appName = APP_ID + '-' + room;
-        const existing = window.firebase.apps.find(a => a.name === appName);
-        if (existing) await existing.delete();
-        const app = window.firebase.initializeApp(cfg, appName);
-        db = app.firestore();
         col = db.collection('kas_org').doc(room).collection('items');
 
-        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg, null, 2));
-        localStorage.setItem(FB_ROOM_KEY, room);
+        if (options.initialPush && Object.keys(options.initialPush).length > 0) {
+          await pushBatchToCloud(options.initialPush);
+          data = { ...options.initialPush };
+          try { persistLocal(data, room); } catch {}
+        }
 
         await new Promise((resolve, reject) => {
           let settled = false;
-          unsubscribe = col.onSnapshot(async snap => {
+          unsubscribe = col.onSnapshot(snap => {
+            if (seq !== connectSeq) return;
             const remote = {};
             snap.forEach(doc => {
               const d = doc.data();
@@ -1421,51 +2226,103 @@
                 remote[d.id || doc.id] = normalizeItem({ ...d, id: d.id || doc.id });
               }
             });
-            if (!settled && options.pushLocalIfEmpty && snap.empty && Object.keys(data).length > 0) {
-              try {
-                await pushBatchToCloud(data);
-              } catch (err) {
-                console.error('initial push error:', err);
-              }
-            } else {
-              data = remote;
-              try { persistLocal(data); } catch {}
-            }
+            data = remote;
+            try { persistLocal(data, room); } catch {}
             syncState = 'online';
             syncError = '';
-            if (!document.activeElement || document.activeElement.id !== 'q') render();
+            if (isUnlocked && (!document.activeElement || document.activeElement.id !== 'q')) render();
             if (!settled) { settled = true; resolve(); }
           }, err => {
+            if (seq !== connectSeq) return;
             console.error('firestore snapshot error:', err);
             syncState = 'error';
-            syncError = err?.message || 'Akses ditolak atau jaringan terputus.';
+            syncError = friendlyFbError(err);
             col = null;
-            render();
+            if (isUnlocked) render();
             if (!settled) { settled = true; reject(err); }
           });
         });
         return true;
       } catch (err) {
+        if (seq !== connectSeq) return false;
         syncState = 'error';
-        syncError = err?.message || 'Gagal terhubung ke Firebase.';
+        syncError = friendlyFbError(err);
         col = null;
-        render();
-        throw err;
+        if (isUnlocked) render();
+        throw new Error(syncError);
       }
     }
 
-    function disconnectFirebase() {
+    async function createNewRoom(preferredCode, label, options = { migrateLegacy: false, makeHome: false }) {
+      await ensureFirebase();
+      let code = canonicalRoomCode(preferredCode) || randomCode();
+      let roomRef = db.collection('kas_org').doc(code);
+      for (let i = 0; i < 5; i++) {
+        const snap = await roomRef.get();
+        if (!snap.exists) break;
+        code = randomCode();
+        roomRef = db.collection('kas_org').doc(code);
+      }
+
+      const finalLabel = String(label || 'Akun PMR').trim().slice(0, 40) || 'Akun PMR';
+      const now = Date.now();
+      await roomRef.set({ code, label: finalLabel, createdAt: now, updatedAt: now });
+
+      let initialPush = null;
+      if (options.migrateLegacy && !localStorage.getItem(LEGACY_MIGRATED_KEY)) {
+        const legacy = readLegacyLocal();
+        if (Object.keys(legacy).length > 0) {
+          initialPush = legacy;
+          localStorage.setItem(LEGACY_MIGRATED_KEY, '1');
+        }
+      }
+
+      if (options.makeHome || !getHomeRoom()) setHomeRoom(code);
+      upsertRoomHistory(code, finalLabel, true);
+      await connectRoom(code, { initialPush });
+      return { code, label: finalLabel, migratedCount: initialPush ? Object.keys(initialPush).length : 0 };
+    }
+
+    async function joinExistingRoom(rawCode) {
+      const code = canonicalRoomCode(rawCode);
+      if (!code || code.length < 4) throw new Error('Masukkan kode akses yang valid (mis. PMR-8K4X92).');
+      await ensureFirebase();
+
+      const roomRef = db.collection('kas_org').doc(code);
+      const metaSnap = await roomRef.get();
+      let label = code;
+      if (metaSnap.exists) {
+        label = String(metaSnap.data()?.label || code).trim().slice(0, 40);
+      } else {
+        const probe = await roomRef.collection('items').limit(1).get();
+        if (probe.empty) {
+          throw new Error(`Kode "${code}" tidak ditemukan. Periksa kembali kode dari HP pertama.`);
+        }
+      }
+
+      upsertRoomHistory(code, label, code === getHomeRoom());
+      await connectRoom(code);
+      return { code, label };
+    }
+
+    function resetDeviceAuthAndExit() {
       if (unsubscribe) {
         unsubscribe();
         unsubscribe = null;
       }
+      connectSeq++;
       col = null;
-      db = null;
+      activeRoom = '';
       syncState = 'local';
       syncError = '';
-      localStorage.removeItem(FB_CFG_KEY);
-      data = readLocal();
-      render();
+      isUnlocked = false;
+      localStorage.removeItem(LOCK_HASH_KEY);
+      localStorage.removeItem(LOCK_SALT_KEY);
+      localStorage.removeItem(ACTIVE_ROOM_KEY);
+      gateMode = 'welcome';
+      gateError = '';
+      draftNewCode = '';
+      syncVisibility();
     }
 
     const makeProject = name => {
@@ -1487,6 +2344,37 @@
       if (!b) return;
       const d = b.dataset;
 
+      if (d.togglePw) {
+        const inp = document.getElementById(d.togglePw);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        b.innerHTML = show ? eyeOffSvg : eyeOpenSvg;
+        inp.focus();
+        return;
+      }
+      if (d.gate) {
+        gateMode = d.gate;
+        gateError = '';
+        if (d.gate === 'create' && !draftNewCode) draftNewCode = randomCode();
+        renderGate();
+        return;
+      }
+      if (b.id === 'regenCodeBtn') {
+        draftNewCode = randomCode();
+        const el = $('#draftCodeVal');
+        if (el) el.textContent = draftNewCode;
+        return;
+      }
+      if (b.id === 'copyDraftBtn') { copyText(draftNewCode); return; }
+      if (b.id === 'forgotLockBtn') { forgotLockDialog(); return; }
+      if (b.id === 'confirmResetLock') {
+        if (!armButton(b, 'Tekan lagi untuk reset kunci')) return;
+        resetDeviceAuthAndExit();
+        toast('Kunci HP ini direset. Masuk lagi dengan Kode Akses.');
+        return;
+      }
+
       if (d.tab) { tab = d.tab; render(); }
       else if (d.p) { pid = d.p; offset = 0; render(); }
       else if (d.f) { filter = d.f; render(); }
@@ -1507,7 +2395,59 @@
       else if (b.id === 'add') { txForm(); }
       else if (b.id === 'newp') { projectForm(); }
       else if (b.id === 'ren') { projectForm(data[pid]); }
+      else if (b.id === 'accessBtn' || b.id === 'badgeAccessBtn') { accessDialog(); }
       else if (b.id === 'dataBtn') { dataDialog(); }
+      else if (b.id === 'copyCurCode') { const c = activeRoom || getActiveRoom(); if (c) copyText(c); }
+      else if (b.id === 'shareCurCode') {
+        const c = activeRoom || getActiveRoom();
+        if (!c) return;
+        const text = shareCodeText(c);
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Keuangan PMR', text }); }
+          catch (err) { if (err?.name !== 'AbortError') copyText(text); }
+        } else {
+          copyText(text);
+        }
+      }
+      else if (b.id === 'editRoomLabelBtn') { editRoomLabelDialog(); }
+      else if (b.id === 'createAnotherCode') { createAnotherDialog(); }
+      else if (b.id === 'openChangePass') { changePassDialog(); }
+      else if (b.id === 'lockNowBtn') { lockApp(); toast('Aplikasi dikunci'); }
+      else if (b.id === 'bannerBackHome') {
+        const home = getHomeRoom();
+        if (!home) return;
+        b.disabled = true;
+        try {
+          upsertRoomHistory(home, getRoomLabel(home), true);
+          await connectRoom(home);
+          toast(`Kembali ke ${getRoomLabel(home)} (${home})`);
+        } catch (err) {
+          toast(err?.message || 'Gagal kembali ke akun utama.');
+        } finally {
+          b.disabled = false;
+        }
+      }
+      else if (d.switchCode) {
+        const target = d.switchCode;
+        b.disabled = true;
+        try {
+          upsertRoomHistory(target, getRoomLabel(target), target === getHomeRoom());
+          await connectRoom(target);
+          if ($('#dlg')?.open) $('#dlg').close();
+          toast(`Berpindah ke ${getRoomLabel(target)} (${target})`);
+        } catch (err) {
+          toast(err?.message || 'Gagal berpindah kode. Menampilkan cache lokal.');
+          if ($('#dlg')?.open) $('#dlg').close();
+        } finally {
+          b.disabled = false;
+        }
+      }
+      else if (d.rmCode) {
+        if (!armButton(b, 'Yakin hapus?')) return;
+        removeRoomHistory(d.rmCode);
+        toast('Riwayat kode dihapus dari HP ini');
+        accessDialog();
+      }
       else if (b.id === 'copy') { const r = recap(pid, mode, offset); if (r) copyText(recapText(r)); }
       else if (b.id === 'pdf') { const r = recap(pid, mode, offset); if (r) exportPdf(r); }
       else if (b.id === 'csv') { const r = recap(pid, mode, offset); if (r) exportCsv(r); }
@@ -1551,33 +2491,58 @@
           console.error('restore error:', err);
           toast('Gagal memulihkan data.');
         }
-      } else if (b.id === 'fbDisconnect') {
-        if (!armButton(b, 'Tekan lagi untuk putuskan')) return;
-        disconnectFirebase();
-        toast('Sinkronisasi cloud diputuskan');
+      } else if (b.id === 'fbReconnect') {
+        b.disabled = true;
+        try {
+          await connectRoom(activeRoom || getActiveRoom() || DEFAULT_ROOM);
+          toast('Berhasil terhubung ke Cloud');
+          dataDialog();
+        } catch (err) {
+          toast(err?.message || 'Gagal menghubungkan ke Cloud.');
+        } finally {
+          b.disabled = false;
+        }
+      } else if (b.id === 'fbResetDefault') {
+        if (!armButton(b, 'Tekan lagi untuk reset')) return;
+        localStorage.removeItem(FB_CFG_KEY);
+        fbInitKey = '';
+        fbApp = null;
+        try {
+          await connectRoom(activeRoom || getActiveRoom() || DEFAULT_ROOM);
+          toast('Kembali ke Firebase bawaan');
+        } catch (err) {
+          toast(err?.message || 'Gagal terhubung ke Firebase bawaan.');
+        }
         dataDialog();
       } else if (b.id === 'fbPushLocal') {
         b.disabled = true;
         try {
           await pushBatchToCloud(data);
-          toast('Semua data lokal diunggah ke Cloud');
+          toast('Semua data saat ini diunggah ke Cloud');
         } catch (err) {
           console.error(err);
           toast('Gagal mengunggah ke Cloud');
         } finally {
           b.disabled = false;
         }
+      } else if (b.id === 'resetDeviceBtn') {
+        if (!armButton(b, 'Tekan lagi untuk keluar')) return;
+        resetDeviceAuthAndExit();
+        toast('Berhasil reset sandi & keluar dari HP ini');
       } else if (b.id === 'wipeLocal') {
         if (syncState === 'online') {
-          toast('Putuskan sinkronisasi Cloud dulu sebelum menghapus data lokal.');
+          toast('Sedang tersinkron cloud. Cache lokal tidak perlu dihapus.');
           return;
         }
-        if (!armButton(b, 'Tekan lagi untuk hapus SEMUA')) return;
+        if (!armButton(b, 'Tekan lagi untuk hapus cache')) return;
         data = {};
-        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        try {
+          if (activeRoom) localStorage.removeItem(CACHE_PREFIX + activeRoom);
+          else localStorage.removeItem(STORAGE_KEY);
+        } catch {}
         $('#dlg').close();
         render();
-        toast('Semua data lokal telah dihapus');
+        toast('Cache lokal akun ini telah dihapus');
       } else if (b.id === 'del' || b.id === 'arch') {
         const label = 'Tekan lagi untuk ' + (b.id === 'del' ? 'menghapus' : 'mengarsipkan');
         if (!armButton(b, label)) return;
@@ -1621,12 +2586,194 @@
         q = i.value;
         const el = $('#list');
         if (el) el.innerHTML = txListHtml();
+      } else if (i.id === 'gjCode' || i.id === 'joinCodeInput' || i.id === 'fbRoom') {
+        const start = i.selectionStart;
+        const end = i.selectionEnd;
+        const upper = i.value.toUpperCase();
+        if (upper !== i.value) {
+          i.value = upper;
+          try { i.setSelectionRange(start, end); } catch {}
+        }
       }
     });
 
     document.addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;
+
+      if (f.id === 'gateCreateForm') {
+        const label = $('#gcLabel')?.value.trim() || 'Akun PMR';
+        const needLock = !hasLocalLock();
+        const p1 = $('#gcPass')?.value || '';
+        const p2 = $('#gcPass2')?.value || '';
+        if (needLock) {
+          if (p1.length < 4) { gateError = 'Sandi minimal 4 karakter.'; renderGate(); if ($('#gcLabel')) $('#gcLabel').value = label === 'Akun PMR' ? '' : label; return; }
+          if (p1 !== p2) { gateError = 'Konfirmasi sandi tidak sama.'; renderGate(); if ($('#gcLabel')) $('#gcLabel').value = label === 'Akun PMR' ? '' : label; return; }
+        }
+        gateBusy = true;
+        gateError = '';
+        renderGate();
+        if ($('#gcLabel')) $('#gcLabel').value = label === 'Akun PMR' ? '' : label;
+        try {
+          const res = await createNewRoom(draftNewCode, label, { migrateLegacy: true, makeHome: true });
+          if (needLock) await setLocalLock(p1);
+          draftNewCode = '';
+          isUnlocked = true;
+          syncVisibility();
+          render();
+          toast(res.migratedCount
+            ? `Akun ${res.code} dibuat & ${res.migratedCount} data lokal dipindahkan!`
+            : `Akun ${res.code} berhasil dibuat!`);
+        } catch (err) {
+          gateError = friendlyFbError(err);
+        } finally {
+          gateBusy = false;
+          if (!isUnlocked) {
+            renderGate();
+            if ($('#gcLabel')) $('#gcLabel').value = label === 'Akun PMR' ? '' : label;
+          }
+        }
+        return;
+      }
+
+      if (f.id === 'gateJoinForm') {
+        const rawCode = $('#gjCode')?.value || '';
+        const needLock = !hasLocalLock();
+        const p1 = $('#gjPass')?.value || '';
+        const p2 = $('#gjPass2')?.value || '';
+        if (needLock) {
+          if (p1.length < 4) { gateError = 'Sandi minimal 4 karakter.'; renderGate(); if ($('#gjCode')) $('#gjCode').value = rawCode; return; }
+          if (p1 !== p2) { gateError = 'Konfirmasi sandi tidak sama.'; renderGate(); if ($('#gjCode')) $('#gjCode').value = rawCode; return; }
+        }
+        gateBusy = true;
+        gateError = '';
+        renderGate();
+        if ($('#gjCode')) $('#gjCode').value = rawCode;
+        try {
+          const res = await joinExistingRoom(rawCode);
+          if (needLock) await setLocalLock(p1);
+          isUnlocked = true;
+          syncVisibility();
+          render();
+          toast(`Terhubung ke ${res.label} (${res.code})`);
+        } catch (err) {
+          gateError = friendlyFbError(err);
+        } finally {
+          gateBusy = false;
+          if (!isUnlocked) {
+            renderGate();
+            if ($('#gjCode')) $('#gjCode').value = rawCode;
+          }
+        }
+        return;
+      }
+
+      if (f.id === 'gateSetLockForm') {
+        const p1 = $('#slPass')?.value || '';
+        const p2 = $('#slPass2')?.value || '';
+        if (p1.length < 4) { gateError = 'Sandi minimal 4 karakter.'; renderGate(); return; }
+        if (p1 !== p2) { gateError = 'Konfirmasi sandi tidak sama.'; renderGate(); return; }
+        await setLocalLock(p1);
+        isUnlocked = true;
+        gateError = '';
+        syncVisibility();
+        render();
+        const room = getActiveRoom();
+        if (room) connectRoom(room).catch(() => {});
+        toast('Sandi web berhasil disimpan');
+        return;
+      }
+
+      if (f.id === 'gateLockForm') {
+        const pass = $('#lkPass')?.value || '';
+        const ok = await verifyLocalLock(pass);
+        if (!ok) {
+          gateError = 'Sandi salah. Silakan coba lagi.';
+          renderGate();
+          const card = $('#lockCard');
+          if (card) {
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+          }
+          const inp = $('#lkPass');
+          if (inp) { inp.value = ''; inp.focus(); }
+          return;
+        }
+        gateError = '';
+        isUnlocked = true;
+        activeRoom = getActiveRoom();
+        data = readRoomCache(activeRoom);
+        syncVisibility();
+        render();
+        if (activeRoom) {
+          connectRoom(activeRoom).catch(() => { /* gracefully stays on local cache */ });
+        }
+        return;
+      }
+
+      if (f.id === 'joinRoomForm') {
+        const rawCode = $('#joinCodeInput')?.value || '';
+        const btn = f.querySelector('.pri');
+        btn.disabled = true;
+        try {
+          const res = await joinExistingRoom(rawCode);
+          $('#dlg').close();
+          toast(`Berhasil masuk ke ${res.label} (${res.code})`);
+        } catch (err) {
+          toast(friendlyFbError(err));
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      if (f.id === 'createAnotherForm') {
+        const label = $('#caLabel')?.value.trim() || 'Akun PMR';
+        const btn = f.querySelector('.pri');
+        btn.disabled = true;
+        try {
+          const res = await createNewRoom(draftNewCode, label, { migrateLegacy: false, makeHome: false });
+          draftNewCode = '';
+          $('#dlg').close();
+          toast(`Kode baru ${res.code} dibuat & dibuka`);
+        } catch (err) {
+          toast(friendlyFbError(err));
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      if (f.id === 'roomLabelForm') {
+        const cur = activeRoom || getActiveRoom();
+        const name = $('#rlName')?.value.trim().slice(0, 40);
+        if (!cur || !name) return toast('Nama akun tidak boleh kosong.');
+        upsertRoomHistory(cur, name, cur === getHomeRoom());
+        if (db && syncState === 'online') {
+          try {
+            await db.collection('kas_org').doc(cur).set({ code: cur, label: name, updatedAt: Date.now() }, { merge: true });
+          } catch {}
+        }
+        render();
+        toast('Nama akun diperbarui');
+        accessDialog();
+        return;
+      }
+
+      if (f.id === 'changePassForm') {
+        const oldP = $('#cpOld')?.value || '';
+        const newP = $('#cpNew')?.value || '';
+        const newP2 = $('#cpNew2')?.value || '';
+        if (!await verifyLocalLock(oldP)) return toast('Sandi lama tidak sesuai.');
+        if (newP.length < 4) return toast('Sandi baru minimal 4 karakter.');
+        if (newP !== newP2) return toast('Konfirmasi sandi baru tidak sama.');
+        await setLocalLock(newP);
+        $('#dlg').close();
+        toast('Sandi web berhasil diubah');
+        return;
+      }
+
       if (f.id === 'cf') {
         const v = $('#ci').value.trim();
         if (v) { $('#ci').value = ''; askLocal(v); }
@@ -1643,11 +2790,15 @@
       if (f.id === 'fbf') {
         const btn = f.querySelector('.pri');
         const rawCfg = $('#fbCfg').value;
-        const room = $('#fbRoom').value;
+        const room = canonicalRoomCode($('#fbRoom').value) || activeRoom || DEFAULT_ROOM;
         btn.disabled = true;
         try {
-          await connectFirebase(rawCfg, room, { pushLocalIfEmpty: true });
-          toast('Berhasil terhubung ke Firebase Firestore');
+          const cfg = parseFirebaseConfig(rawCfg);
+          localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg, null, 2));
+          fbInitKey = '';
+          fbApp = null;
+          await connectRoom(room);
+          toast('Terhubung ke Firebase kustom');
           dataDialog();
         } catch (err) {
           toast(err?.message || 'Gagal menghubungkan ke Firebase.');
@@ -1688,13 +2839,38 @@
     });
 
     // Boot
-    data = readLocal();
-    render();
-    const savedFb = localStorage.getItem(FB_CFG_KEY);
-    if (savedFb) {
-      connectFirebase(savedFb, localStorage.getItem(FB_ROOM_KEY) || DEFAULT_ROOM, { pushLocalIfEmpty: false })
-        .catch(() => { /* fallback gracefully to local data */ });
-    }
+    (function boot() {
+      // Seamless upgrade for users who already used an older Firebase room before access codes
+      const legacyFbRoom = localStorage.getItem(FB_ROOM_KEY);
+      const legacyFbCfg = localStorage.getItem(FB_CFG_KEY);
+      if (!getActiveRoom() && legacyFbCfg && legacyFbRoom) {
+        const code = canonicalRoomCode(legacyFbRoom);
+        if (code) {
+          setHomeRoom(code);
+          setActiveRoom(code);
+          upsertRoomHistory(code, 'Akun Lama', true);
+        }
+      }
+
+      const savedRoom = getActiveRoom();
+      if (!savedRoom) {
+        isUnlocked = false;
+        gateMode = 'welcome';
+        syncVisibility();
+      } else if (!hasLocalLock()) {
+        activeRoom = savedRoom;
+        data = readRoomCache(savedRoom);
+        isUnlocked = false;
+        gateMode = 'setlock';
+        syncVisibility();
+      } else {
+        activeRoom = savedRoom;
+        data = readRoomCache(savedRoom);
+        isUnlocked = false;
+        gateMode = 'lock';
+        syncVisibility();
+      }
+    })();
   })();
   </script>
 </body>
